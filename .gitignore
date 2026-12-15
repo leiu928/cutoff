@@ -1,0 +1,7 @@
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
+# real CRS pages saved for testing: they contain your name and student number
+tests/fixtures/private/
+*Preenlistment*.html

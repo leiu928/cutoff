@@ -1,0 +1,1453 @@
+{
+ "ledgerNo": 5,
+ "library": {
+  "courses": {
+   "course_nr2vq4f": {
+    "id": "course_nr2vq4f",
+    "code": "CS 10",
+    "title": "Introduction to Computing",
+    "color": "#7986CB",
+    "hasLab": false,
+    "category": "major"
+   },
+   "course_ct1wfph": {
+    "id": "course_ct1wfph",
+    "code": "CS 11",
+    "title": "Computer Programming I",
+    "color": "#5C6BC0",
+    "hasLab": true,
+    "category": "major"
+   },
+   "course_rriwy4r": {
+    "id": "course_rriwy4r",
+    "code": "CS 30",
+    "title": "Discrete Mathematics I",
+    "color": "#4FC3F7",
+    "hasLab": false,
+    "category": "major"
+   },
+   "course_nvp5e9j": {
+    "id": "course_nvp5e9j",
+    "code": "Math 21",
+    "title": "Elementary Analysis I",
+    "color": "#E57373",
+    "hasLab": false,
+    "category": "major"
+   },
+   "course_w8er9sw": {
+    "id": "course_w8er9sw",
+    "code": "Kas 1",
+    "title": "Kasaysayan ng Pilipinas",
+    "color": "#BA68C8",
+    "hasLab": false,
+    "category": "ge"
+   },
+   "course_u0nzlik": {
+    "id": "course_u0nzlik",
+    "code": "Philo 1",
+    "title": "Philosophical Analysis",
+    "color": "#FFB74D",
+    "hasLab": false,
+    "category": "ge"
+   }
+  },
+  "sections": {
+   "sect_kas_1": {
+    "id": "sect_kas_1",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, G",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "1/1"
+   },
+   "sect_kas_2": {
+    "id": "sect_kas_2",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, U",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_3": {
+    "id": "sect_kas_3",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, R",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_4": {
+    "id": "sect_kas_4",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, K",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_5": {
+    "id": "sect_kas_5",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, G",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_6": {
+    "id": "sect_kas_6",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, M",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_7": {
+    "id": "sect_kas_7",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, O",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_8": {
+    "id": "sect_kas_8",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, T",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_9": {
+    "id": "sect_kas_9",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": "INSTRUCTOR, B",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "5/5"
+   },
+   "sect_kas_10": {
+    "id": "sect_kas_10",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "07:00",
+    "end": "08:30",
+    "professor": "INSTRUCTOR, D",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "1/1"
+   },
+   "sect_kas_11": {
+    "id": "sect_kas_11",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, I",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "5/5"
+   },
+   "sect_kas_12": {
+    "id": "sect_kas_12",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, M",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_13": {
+    "id": "sect_kas_13",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": "INSTRUCTOR, Q",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "5/5"
+   },
+   "sect_kas_14": {
+    "id": "sect_kas_14",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, B",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_kas_15": {
+    "id": "sect_kas_15",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, Q",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_philo_1": {
+    "id": "sect_philo_1",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, P",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "5/5"
+   },
+   "sect_philo_2": {
+    "id": "sect_philo_2",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, F",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_3": {
+    "id": "sect_philo_3",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, P",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "5/5"
+   },
+   "sect_philo_4": {
+    "id": "sect_philo_4",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, V",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "5/5"
+   },
+   "sect_philo_5": {
+    "id": "sect_philo_5",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, V",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "3/3"
+   },
+   "sect_philo_6": {
+    "id": "sect_philo_6",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, N",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "6/6"
+   },
+   "sect_philo_7": {
+    "id": "sect_philo_7",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, E",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "1/1"
+   },
+   "sect_philo_8": {
+    "id": "sect_philo_8",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": "INSTRUCTOR, H",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "15/15"
+   },
+   "sect_philo_9": {
+    "id": "sect_philo_9",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": "INSTRUCTOR, V",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "3/3"
+   },
+   "sect_philo_10": {
+    "id": "sect_philo_10",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": "INSTRUCTOR, F",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "7/7"
+   },
+   "sect_philo_11": {
+    "id": "sect_philo_11",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": "INSTRUCTOR, F",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "1/1"
+   },
+   "sect_philo_12": {
+    "id": "sect_philo_12",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, S",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "14/14"
+   },
+   "sect_philo_13": {
+    "id": "sect_philo_13",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": "INSTRUCTOR, C",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "3/3"
+   },
+   "sect_philo_14": {
+    "id": "sect_philo_14",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, N",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "20/20"
+   },
+   "sect_philo_15": {
+    "id": "sect_philo_15",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, L",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_16": {
+    "id": "sect_philo_16",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, S",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_17": {
+    "id": "sect_philo_17",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, N",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_18": {
+    "id": "sect_philo_18",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, L",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_19": {
+    "id": "sect_philo_19",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": "INSTRUCTOR, P",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "3/3"
+   },
+   "sect_philo_20": {
+    "id": "sect_philo_20",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": "INSTRUCTOR, J",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_21": {
+    "id": "sect_philo_21",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": "INSTRUCTOR, W",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_22": {
+    "id": "sect_philo_22",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": "INSTRUCTOR, N",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "15/15"
+   },
+   "sect_philo_23": {
+    "id": "sect_philo_23",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": "INSTRUCTOR, A",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_24": {
+    "id": "sect_philo_24",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, P",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": true,
+    "slots": "7/7"
+   },
+   "sect_philo_25": {
+    "id": "sect_philo_25",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, J",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_26": {
+    "id": "sect_philo_26",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, C",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_27": {
+    "id": "sect_philo_27",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, A",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_philo_28": {
+    "id": "sect_philo_28",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "17:30",
+    "end": "19:00",
+    "professor": "INSTRUCTOR, C",
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs10_1": {
+    "id": "sect_cs10_1",
+    "courseId": "course_nr2vq4f",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4D"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs10_2": {
+    "id": "sect_cs10_2",
+    "courseId": "course_nr2vq4f",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4E"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs10_3": {
+    "id": "sect_cs10_3",
+    "courseId": "course_nr2vq4f",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4B"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs10_4": {
+    "id": "sect_cs10_4",
+    "courseId": "course_nr2vq4f",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4A"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs10_5": {
+    "id": "sect_cs10_5",
+    "courseId": "course_nr2vq4f",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4C"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs10_6": {
+    "id": "sect_cs10_6",
+    "courseId": "course_nr2vq4f",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4F"
+    ],
+    "risky": false,
+    "slots": "24/24"
+   },
+   "sect_cs11_1": {
+    "id": "sect_cs11_1",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "09:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4A"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_2": {
+    "id": "sect_cs11_2",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "09:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4C"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_3": {
+    "id": "sect_cs11_3",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "09:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4B"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_4": {
+    "id": "sect_cs11_4",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4E"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_5": {
+    "id": "sect_cs11_5",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4F"
+    ],
+    "risky": false,
+    "slots": "24/24"
+   },
+   "sect_cs11_lab1": {
+    "id": "sect_cs11_lab1",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Mon"
+    ],
+    "start": "07:00",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 0,
+    "type": "lab",
+    "blocks": [
+     "G-4A"
+    ],
+    "risky": false,
+    "slots": "22/22"
+   },
+   "sect_cs11_lab2": {
+    "id": "sect_cs11_lab2",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Mon"
+    ],
+    "start": "07:00",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 0,
+    "type": "lab",
+    "blocks": [
+     "G-4B"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_lab3": {
+    "id": "sect_cs11_lab3",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Mon"
+    ],
+    "start": "07:00",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 0,
+    "type": "lab",
+    "blocks": [
+     "G-4C"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_lab4": {
+    "id": "sect_cs11_lab4",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Mon"
+    ],
+    "start": "07:00",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 0,
+    "type": "lab",
+    "blocks": [
+     "G-4D"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_lab5": {
+    "id": "sect_cs11_lab5",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Mon"
+    ],
+    "start": "10:00",
+    "end": "13:00",
+    "professor": null,
+    "room": null,
+    "units": 0,
+    "type": "lab",
+    "blocks": [
+     "G-4E"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs11_lab6": {
+    "id": "sect_cs11_lab6",
+    "courseId": "course_ct1wfph",
+    "days": [
+     "Mon"
+    ],
+    "start": "10:00",
+    "end": "13:00",
+    "professor": null,
+    "room": null,
+    "units": 0,
+    "type": "lab",
+    "blocks": [
+     "G-4F"
+    ],
+    "risky": false,
+    "slots": "24/24"
+   },
+   "sect_cs30_1": {
+    "id": "sect_cs30_1",
+    "courseId": "course_rriwy4r",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "08:30",
+    "end": "10:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4F"
+    ],
+    "risky": false,
+    "slots": "24/24"
+   },
+   "sect_cs30_2": {
+    "id": "sect_cs30_2",
+    "courseId": "course_rriwy4r",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4A"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs30_3": {
+    "id": "sect_cs30_3",
+    "courseId": "course_rriwy4r",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4C"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs30_4": {
+    "id": "sect_cs30_4",
+    "courseId": "course_rriwy4r",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4D"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs30_5": {
+    "id": "sect_cs30_5",
+    "courseId": "course_rriwy4r",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "13:00",
+    "end": "14:30",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4B"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_cs30_6": {
+    "id": "sect_cs30_6",
+    "courseId": "course_rriwy4r",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "14:30",
+    "end": "16:00",
+    "professor": null,
+    "room": null,
+    "units": 3,
+    "type": "lecture",
+    "blocks": [
+     "G-4E"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_math21_1": {
+    "id": "sect_math21_1",
+    "courseId": "course_nvp5e9j",
+    "days": [
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ],
+    "start": "07:15",
+    "end": "08:15",
+    "professor": null,
+    "room": null,
+    "units": 4,
+    "type": "lecture",
+    "blocks": [
+     "G-4A"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_math21_2": {
+    "id": "sect_math21_2",
+    "courseId": "course_nvp5e9j",
+    "days": [
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ],
+    "start": "10:15",
+    "end": "11:15",
+    "professor": null,
+    "room": null,
+    "units": 4,
+    "type": "lecture",
+    "blocks": [
+     "G-4C"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_math21_3": {
+    "id": "sect_math21_3",
+    "courseId": "course_nvp5e9j",
+    "days": [
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ],
+    "start": "11:45",
+    "end": "12:45",
+    "professor": null,
+    "room": null,
+    "units": 4,
+    "type": "lecture",
+    "blocks": [
+     "G-4B"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_math21_4": {
+    "id": "sect_math21_4",
+    "courseId": "course_nvp5e9j",
+    "days": [
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ],
+    "start": "11:45",
+    "end": "12:45",
+    "professor": null,
+    "room": null,
+    "units": 4,
+    "type": "lecture",
+    "blocks": [
+     "G-4F"
+    ],
+    "risky": false,
+    "slots": "24/24"
+   },
+   "sect_math21_5": {
+    "id": "sect_math21_5",
+    "courseId": "course_nvp5e9j",
+    "days": [
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ],
+    "start": "13:15",
+    "end": "14:15",
+    "professor": null,
+    "room": null,
+    "units": 4,
+    "type": "lecture",
+    "blocks": [
+     "G-4D"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_math21_6": {
+    "id": "sect_math21_6",
+    "courseId": "course_nvp5e9j",
+    "days": [
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ],
+    "start": "13:15",
+    "end": "14:15",
+    "professor": null,
+    "room": null,
+    "units": 4,
+    "type": "lecture",
+    "blocks": [
+     "G-4E"
+    ],
+    "risky": false,
+    "slots": "25/25"
+   },
+   "sect_x3b1rnv": {
+    "id": "sect_x3b1rnv",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "10:00",
+    "end": "11:30",
+    "professor": "INSTRUCTOR, H",
+    "room": null,
+    "units": 3,
+    "blocks": [],
+    "type": "lecture",
+    "slots": "25/25",
+    "risky": false
+   },
+   "sect_5329r3n": {
+    "id": "sect_5329r3n",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "16:00",
+    "end": "17:30",
+    "professor": "INSTRUCTOR, O",
+    "room": null,
+    "units": 3,
+    "blocks": [],
+    "type": "lecture",
+    "slots": "20",
+    "risky": false
+   },
+   "sect_9118yb2": {
+    "id": "sect_9118yb2",
+    "courseId": "course_u0nzlik",
+    "days": [
+     "Tue",
+     "Thu"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, L",
+    "room": null,
+    "units": 3,
+    "blocks": [],
+    "type": "lecture",
+    "slots": "25/25",
+    "risky": false
+   },
+   "sect_kuti8sb": {
+    "id": "sect_kuti8sb",
+    "courseId": "course_w8er9sw",
+    "days": [
+     "Wed",
+     "Fri"
+    ],
+    "start": "11:30",
+    "end": "13:00",
+    "professor": "INSTRUCTOR, Q",
+    "room": null,
+    "units": 3,
+    "blocks": [],
+    "type": "lecture",
+    "slots": "20/20",
+    "risky": false
+   }
+  }
+ },
+ "tabs": [
+  {
+   "id": "tab_demo",
+   "name": "Plan 1",
+   "checked": [],
+   "activeBlock": null
+  }
+ ],
+ "activeTabId": "tab_demo",
+ "settings": {
+  "start": "07:00",
+  "end": "19:00",
+  "h24": false,
+  "showSunday": false,
+  "display": {
+   "code": true,
+   "title": true,
+   "type": true,
+   "professor": true,
+   "time": true,
+   "room": false,
+   "risky": true,
+   "slots": true
+  },
+  "darkMode": false
+ },
+ "ui": {
+  "sidebarOpen": true,
+  "detailOpen": true,
+  "settingsOpen": false,
+  "displayOpen": true,
+  "courseOpen": {
+   "course_u0nzlik": false,
+   "course_ct1wfph": false,
+   "course_w8er9sw": false,
+   "course_nvp5e9j": false,
+   "course_nr2vq4f": false,
+   "course_rriwy4r": false
+  }
+ }
+}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutoff · How to use</title>
+<meta name="description" content="Cutoff: a class planner for UP Diliman's CRS. How to install and use it.">
+<style>
+  @font-face { font-family: "Geist"; src: url("geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { --bg: #f5f5f3; --card: #fff; --ink: #1b1b1a; --ink-2: #55554f; --ink-3: #8a8a82; --line: #e4e4df; --accent: #f05a28; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151514; --card: #1e1e1c; --ink: #ededea; --ink-2: #b5b5ad; --ink-3: #7d7d75; --line: #2e2e2b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Geist", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 64px 0 32px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .logo i { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: inline-block; }
+  h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.02em; margin: 22px 0 12px; }
+  .lede { font-size: 18px; color: var(--ink-2); max-width: 620px; margin: 0; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hero { margin: 36px 0 8px; border-radius: 14px; border: 1px solid var(--line); width: 100%; height: auto; display: block; }
+  nav.toc { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 14px; margin: 28px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  nav.toc a { color: var(--ink-2); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  section { padding: 40px 0 8px; }
+  h2 { font-size: 24px; letter-spacing: -0.01em; margin: 0 0 6px; display: flex; gap: 12px; align-items: baseline; }
+  h2 .n { font-family: ui-monospace, monospace; font-size: 14px; color: var(--accent); }
+  h3 { font-size: 16px; margin: 20px 0 4px; }
+  p, li { color: var(--ink-2); }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  b { color: var(--ink); }
+  code, kbd { font-family: ui-monospace, monospace; font-size: 0.88em; background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--ink); }
+  .shot { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); margin: 14px 0 0; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 14px 0; color: var(--ink-2); font-size: 15px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 13px; }
+  footer { padding: 48px 0 64px; color: var(--ink-3); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo"><i></i>Cutoff</span>
+    <h1>Plan your UP enlistment, course by course.</h1>
+    <p class="lede">A browser extension for CRS. It reads the class lists you open, builds conflict-free schedules, and turns your plan into a ranked preenlistment list.</p>
+    <div class="cta">
+      <a class="btn primary" id="dl" href="#install">Download</a>
+      <a class="btn" id="repo" href="#">View on GitHub</a>
+    </div>
+    <img class="hero" src="img/plan.png" alt="The planner: courses on the left, the week grid, and where you'll be each day">
+    <nav class="toc">
+      <a href="#install">Install</a><a href="#setup">Set up</a><a href="#classes">Get classes</a><a href="#plan">Plan</a>
+      <a href="#generate">Generate</a><a href="#labs">Labs</a><a href="#enlist">Enlist</a><a href="#after">After the batch run</a><a href="#faq">FAQ</a>
+    </nav>
+  </header>
+
+  <section id="install">
+    <h2><span class="n">01</span>Install</h2>
+    <ol>
+      <li>Download the latest <code>Cutoff-vX.Y.Z.zip</code> and unzip it somewhere you'll keep it.</li>
+      <li>Open <code>chrome://extensions</code> (or <code>edge://</code>, <code>brave://</code>, <code>opera://</code>) and turn on <b>Developer mode</b>.</li>
+      <li><b>Load unpacked</b> → choose the <code>cutoff</code> folder. Pin it; clicking the icon opens the planner.</li>
+    </ol>
+    <p>To update: replace the folder's files, then press ↻ on the extension card. Your plans stay.</p>
+  </section>
+
+  <section id="setup">
+    <h2><span class="n">02</span>Set up</h2>
+    <ul>
+      <li><b>Term:</b> pick the semester you're planning at the top left.</li>
+      <li><b>Curriculum:</b> pick your program and tick what you've passed (click twice for “taking now”). Built in: BS CS, BS Math, BS Stat, BS Econ, BA Psych, BPA, BS Tourism, BEEd (Math). Others can add theirs (see <a href="#faq">FAQ</a>).</li>
+      <li><b>Settings:</b> your program's CRS name (filled in from your curriculum; used for reserved slots), PE travel time, preferred PEs and instructors, busy times. All optional.</li>
+    </ul>
+  </section>
+
+  <section id="classes">
+    <h2><span class="n">03</span>Get classes</h2>
+    <ul>
+      <li><b>Catalog → Scan my plan's courses</b> reads CRS's public Schedule of Classes. It rescans on its own (every few hours) and tells you what's newly posted.</li>
+      <li>Or just browse <b>CRS → Regular Classes</b>: every list you open is saved, and each row gets a strip with slot risk, whether it fits, and <b>+ Add to plan</b>.</li>
+    </ul>
+    <img class="shot" src="img/crs.png" alt="A CRS class list with Cutoff's strip on each row">
+    <div class="note">Only pages for the term you're planning are saved, so 1st-sem lists never mix into a 2nd-sem plan.</div>
+  </section>
+
+  <section id="plan">
+    <h2><span class="n">04</span>Plan</h2>
+    <ul>
+      <li>Add courses on the left; Cutoff suggests what's next in your curriculum.</li>
+      <li><b>Hover</b> a section to preview it, <b>click</b> to pick it. Click empty grid time to see every class that fits there.</li>
+      <li><b>⇄</b> on a GE swaps it for another (e.g. Arts 1 instead of Soc Sci 1).</li>
+      <li><b>~Engg</b>-style chips are estimated rooms; “Where you'll be” shows each day's route.</li>
+    </ul>
+  </section>
+
+  <section id="generate">
+    <h2><span class="n">05</span>Generate</h2>
+    <p>Set what you care about (earliest class, free days, gaps, lunch, walking…), then <b>Generate schedules</b>. Click a mini timetable to see it larger, then <b>Use in Plan A</b>. Choose instructors after, by clicking a class on the grid.</p>
+    <img class="shot" src="img/generate.png" alt="Generated schedules, ranked">
+  </section>
+
+  <section id="labs">
+    <h2><span class="n">06</span>Courses with labs</h2>
+    <p>Some courses (like CS 12) enlist the lecture and lab separately, and each lab belongs to one lecture. CRS only shows the pairs in <b>Preenlistment</b>.</p>
+    <p>If a course shows <b>pair labs ↗</b>, search it once in <b>CRS → Preenlistment → class search</b>. Cutoff reads the pairs (“Lab pairings saved”) and only uses real pairs from then on.</p>
+  </section>
+
+  <section id="enlist">
+    <h2><span class="n">07</span>Enlist</h2>
+    <p>CRS takes one list of up to <b>20 desired classes</b>. Each is a random draw; when you win two that clash or are the same course, the higher-ranked one is kept. The <b>Enlist</b> tab builds that list from your plan (★):</p>
+    <ol>
+      <li>your picks, majors first,</li>
+      <li>one backup per course (same time if possible),</li>
+      <li>more backups for the riskiest courses, until 20.</li>
+    </ol>
+    <p><b>Copy list</b>, then add them in CRS Preenlistment in that order. A lab + its lecture count as one.</p>
+    <img class="shot" src="img/enlist.png" alt="The ranked preenlistment list">
+    <h3>Possible outcomes</h3>
+    <p>Cutoff simulates the batch run on your list and shows the schedules you're most likely to end up with, and your chance of getting every course.</p>
+    <img class="shot" src="img/outcomes.png" alt="Most likely outcomes of the batch run">
+    <div class="note">Chances are rough: the same students usually apply to every section. Use them to spot weak courses, not as real odds.</div>
+  </section>
+
+  <section id="after">
+    <h2><span class="n">08</span>After the batch run</h2>
+    <p>In <b>Enlist → After the batch run</b>, choose for each course the section you got (or “Didn't get any”), then <b>Plan round 2</b>: what you got is locked and Generate fills the rest.</p>
+  </section>
+
+  <section id="faq">
+    <h2><span class="n">?</span>FAQ</h2>
+    <details><summary>Does it enlist for me?</summary><p>No. It never clicks CRS's enlist or add links. You copy the list into CRS yourself.</p></details>
+    <details><summary>Is my data safe?</summary><p>Cutoff only reads class tables on crs.upd.edu.ph, never your name or student number, and keeps everything in your browser. Back up or move your plans in Settings → Data.</p></details>
+    <details><summary>My program isn't built in.</summary>
+      <p>Curriculum → <b>New</b> to fill a table, or copy the <b>AI prompt</b>, paste your checklist to any AI, and paste its answer back. The plain format:</p>
+<pre># BS Something | UP Diliman
+== 1st Year · 1st Sem
+Math 21 | Elementary Analysis I | 4
+Math 22 | Elementary Analysis II | 4 | Math 21
+[GE] GE (Soc Sci 1/Soc Sci 2) | 3
+[PE] PE | 2
+[NSTP] NSTP | 3</pre>
+      <p>Share it with friends via Export, or send a pull request so everyone gets it.</p></details>
+    <details><summary>Firefox or Safari?</summary><p>Not yet. Chrome, Edge, Brave, Opera and other Chromium browsers work.</p></details>
+    <details><summary>A course isn't posted yet.</summary><p>Plan around it: Cutoff shows where it ran last year, skips it in Generate, and holds spots for it in your Enlist list. You'll get a heads-up when it's posted.</p></details>
+  </section>
+
+  <footer>Not affiliated with UP or CRS. Always double-check with CRS. · MIT License · Fonts: Geist (OFL)</footer>
+</div>
+<script>
+  // GitHub Pages lives at <user>.github.io/<repo>/ → link back to the repo and its latest release
+  (function () {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+    const repo = location.pathname.split("/").filter(Boolean)[0];
+    if (!m || !repo) return;
+    const base = `https://github.com/${m[1]}/${repo}`;
+    document.getElementById("repo").href = base;
+    document.getElementById("dl").href = base + "/releases/latest";
+  })();
+</script>
+</body>
+</html>

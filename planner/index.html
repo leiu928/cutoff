@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cutoff</title>
+  <link rel="icon" href="../icons/icon-32.png" />
+  <link rel="stylesheet" href="planner.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="mark" href="#plan" title="Cutoff">
+      <span class="mark-bar"></span><span class="mark-word">Cutoff</span>
+    </a>
+    <div class="term">
+      <select id="termSelect" aria-label="Term"></select>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#plan" data-view="plan">Plan</a>
+      <a href="#generate" data-view="generate">Generate</a>
+      <a href="#catalog" data-view="catalog">Catalog</a>
+      <a href="#curriculum" data-view="curriculum">Curriculum</a>
+      <a href="#launch" data-view="launch">Enlist</a>
+      <a href="#settings" data-view="settings">Settings</a>
+    </nav>
+    <div class="top-stats" id="topStats"></div>
+  </header>
+  <main id="view"></main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal-bg" hidden></div>
+
+  <script src="../core/cutoff-core.js"></script>
+  <script src="../core/store.js"></script>
+  <script src="../presets/curricula.js"></script>
+  <script src="../presets/pe-venues.js"></script>
+  <script src="planner.js"></script>
+</body>
+</html>

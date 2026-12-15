@@ -1,0 +1,12 @@
+{
+  "name": "cutoff",
+  "private": true,
+  "description": "UP CRS class planner (browser extension)",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "zip": "zip -r cutoff.zip manifest.json background.js content core fonts icons planner presets -x '*.DS_Store'"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

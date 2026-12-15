@@ -1,0 +1,18 @@
+/* Cutoff strip inside CRS table rows (prefixed so CRS styles don't collide). */
+.cutoff-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 6px; margin: 8px auto 2px; padding: 7px 8px; border-radius: 10px; background: #f5f5f3; border: 1px solid #e8e7e3; font: 500 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1b; text-align: left; max-width: 230px; }
+.cutoff-strip .co-meter { position: relative; width: 44px; height: 5px; border-radius: 99px; background: #e8e7e3; overflow: hidden; flex: none; }
+.cutoff-strip .co-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #1f9d5c; }
+.cutoff-strip .co-meter.co-tight i { background: #c48a06; }
+.cutoff-strip .co-meter.co-risky i, .cutoff-strip .co-meter.co-full i { background: #dc3d2a; }
+.cutoff-strip .co-risk.co-open { color: #1f9d5c; }
+.cutoff-strip .co-risk.co-tight { color: #a37304; }
+.cutoff-strip .co-risk.co-risky, .cutoff-strip .co-risk.co-full { color: #c4321f; }
+.cutoff-strip .co-chip { padding: 1px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 500; white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; background: #ecebe7; }
+.cutoff-strip .co-ok { background: #e6f5ec; color: #1f8a52; }
+.cutoff-strip .co-warn { background: #fcf3dc; color: #a37304; }
+.cutoff-strip .co-bad { background: #fcebe8; color: #c4321f; }
+.cutoff-strip .co-star { background: #fdeee8; color: #d84d1f; }
+.cutoff-strip .co-btn { all: unset; cursor: pointer; background: #1d1d1b; color: #fff; padding: 3px 10px; border-radius: 7px; font-weight: 500; font-size: 11px; }
+.cutoff-strip .co-btn:hover { opacity: .85; }
+.cutoff-strip .co-btn.co-on { background: #fdeee8; color: #d84d1f; }
+.cutoff-strip .co-note { font-size: 10.5px; color: #5c5b56; }

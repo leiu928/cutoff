@@ -4,7 +4,7 @@ A class planner for **UP Diliman's CRS**, as a Chrome / Edge / Brave / Opera ext
 
 Plan enlistment course by course: Cutoff reads the class lists you open on CRS, builds conflict-free schedules around what you care about, and turns your plan into a ranked preenlistment list.
 
-**[How to use →](https://leiu928.github.io/cutoff/)** · **[Download →](../../releases/latest)**
+**[How to use →](https://USERNAME.github.io/cutoff/)** · **[Download →](../../releases/latest)**
 
 ![Cutoff's planner](docs/img/plan.png)
 

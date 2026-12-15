@@ -120,6 +120,39 @@ t("text paste fallback", () => {
   const r = C.parseCRSText(txt);
   assert.strictEqual(r.length, 2); assert.strictEqual(r[0].meetings[0].start, "13:00"); assert.strictEqual(r[1].slots.demand, 119);
 });
+t("Freshman block pools: held for the block, demand counted per pool", () => {
+  const H = `<table id="tbl_schedule"><thead><tr><th>Class Code</th><th>Class</th><th>Credits</th><th>Schedule<br>Instructor<br>Mode of Delivery</th><th>Remarks</th><th>Enlisting Unit : Block<br><b>Block Remarks</b></th><th>Available Slots /<br>Total Slots</th><th>Demand</th><th>Restrictions</th></tr></thead>
+  <tbody><tr><td rowspan="2">39213</td><td rowspan="2">Math 22 THW-WW-1</td><td rowspan="2">4.0</td><td rowspan="2">W 1-2PM lec TBA; TTh 1-2:30PM lec MB 301<br>CONCEALED</td><td rowspan="2">Prerequisite: Math 21</td><td>MATH: A1<br><em>For new first year BS Math students</em></td><td><strong>18</strong> / 18</td><td>18</td><td></td></tr>
+  <tr><td>MATH<br><em></em></td><td><strong>2</strong> / 2</td><td>51</td><td></td></tr></tbody>
+  <tbody><tr><td rowspan="3">39221</td><td rowspan="3">Math 22 THX-WX-1</td><td rowspan="3">4.0</td><td rowspan="3">TTh 2:30-4PM lec MB 301; W 3-4PM lec TBA<br>CONCEALED</td><td rowspan="3"></td><td>MATH: A3.1<br><em>For new first year BS Math students</em></td><td><strong>13</strong> / 13</td><td>17</td><td></td></tr>
+  <tr><td>MATH: A3.2<br><em>For new first year BS Math students</em></td><td><strong>5</strong> / 5</td><td>9</td><td></td></tr>
+  <tr><td>MATH<br><em></em></td><td><strong>2</strong> / 2</td><td>42</td><td></td></tr></tbody></table>`;
+  const secs = C.parseCRSDocument(new JSDOM(H).window.document);
+  assert.strictEqual(secs.length, 2);
+  const a = secs[0], b = secs[1];
+  assert.deepStrictEqual(a.pools.map((p) => p.block || ""), ["A1", ""]);
+  assert.deepStrictEqual(b.pools.map((p) => p.block || ""), ["A3.1", "A3.2", ""]);
+  C.setWho({ program: "BS CS" });
+  const sa = C.slotsFor(a);
+  assert.strictEqual(sa.avail, 2); assert.strictEqual(sa.total, 2); assert.strictEqual(sa.demand, 51);
+  assert.ok(sa.others.includes("block A1"));
+  const sb = C.slotsFor(b);
+  assert.strictEqual(sb.total, 2); assert.strictEqual(sb.demand, 42); assert.strictEqual(sb.reservedN, 18);
+  assert.ok(/Block A1/.test(C.restrictionText(a)));
+  // shared demand (one number for the whole class) still works
+  const shared = { slots: { avail: 20, total: 20, demand: 138 }, pools: [{ unit: "MATH", avail: 5, total: 5, demand: 138, restr: "" }, { unit: "MBBP", avail: 15, total: 15, demand: null, restr: "For: MBBP" }] };
+  assert.strictEqual(C.slotsFor(shared).demand, 138);
+  C.setWho({});
+});
+t("Preenlistment block rows are not lab pairs", () => {
+  const html = `<table><thead><tr><th>Class Code</th><th>Class Prerequisites</th><th>Credits</th><th>Schedule / Room Instructors Mode of Delivery</th><th>Remarks</th><th>Restrictions</th><th>Available / Total Slots | Demand</th><th>Action</th></tr></thead><tbody>
+  <tr><td><br><br>14511<br><br><br>39265<br><br><br>39213<br><br><br></td>
+  <td><span class="B">B</span> <em>A1</em><br><br><strong>Eng 13 WFV-1</strong><br><br><strong>Math 108 TWHFX</strong><br><br><strong>Math 22 THW-WW-1</strong><br><br></td>
+  <td>3.0<br><br><br>4.0<br><br><br>4.0</td>
+  <td>WF 11:30AM-1PM lec CAL 509<br>INSTRUCTOR, X<br><br>TWThF 2:45-3:45PM lec MB 108<br>Concealed<br><br>W 1-2PM lec TBA; TTh 1-2:30PM lec MB 301<br>Concealed</td>
+  <td>For new first year BS Math students</td><td></td><td>18 / 18 | 19</td><td>Add to my desired classes</td></tr></tbody></table>`;
+  assert.strictEqual(C.parsePairs(new JSDOM(html).window.document).length, 0);
+});
 console.log(`\n${pass} passed`);
 
 t("PE buffer: 10-min gap flagged, hard buffer prunes", () => {
@@ -466,4 +499,4 @@ t("Barred restrictions: closed to the named program, open to others", () => {
   assert.strictEqual(C.slotsFor(both).avail, 15);
   C.setWho({});
 });
-console.log(`\n${pass} passed (v1.0.0)`);
+console.log(`\n${pass} passed (v1.0.1)`);

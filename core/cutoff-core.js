@@ -7,7 +7,7 @@
   "use strict";
 
   const C = {};
-  C.VERSION = "1.0.0";
+  C.VERSION = "1.0.1";
 
   /* ───────────── time & days ───────────── */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -199,6 +199,17 @@
    * "Schedule" header (preenlistment search, registration search, schedule of classes).
    * Reads ONLY those tables: never the header with the student's name or number.
    */
+  /**
+   * "Enlisting Unit : Block" cell → {unit, block, blockNote}.
+   * "MATH" → open unit pool; "MATH: A1 For new first year BS Math students" → slots held for freshman block A1.
+   */
+  C.parseUnitCell = function (txt) {
+    txt = String(txt || "").replace(/\s+/g, " ").trim();
+    const m = txt.match(/^([A-Za-z][\w&.\-]*(?: [A-Za-z][\w&.\-]*)?)\s*:\s*([A-Za-z0-9][\w.\-]*)\s*(.*)$/);
+    if (m) return { unit: m[1], block: m[2], blockNote: m[3] || "" };
+    return { unit: txt.split(" ")[0] || "" };
+  };
+
   C.parseCRSDocument = function (doc, opts) {
     opts = opts || {};
     const found = [];
@@ -224,12 +235,12 @@
               last.slots.total += +sm[2];
               const dm = (cells[k + 1] || "").match(/^\d+$/);
               if (dm && last.slots.demand != null) last.slots.demand += +dm[0];
-              // each enlisting unit has its own slots and its own "For:" restriction
-              (last.pools = last.pools || []).push({
-                unit: (cells[k - 1] || "").split(" ")[0] || "",
+              // each enlisting unit (or freshman block) has its own slots, "For:" restriction and sometimes its own demand
+              (last.pools = last.pools || []).push(Object.assign(C.parseUnitCell(cells[k - 1] || ""), {
                 avail: +sm[1], total: +sm[2],
+                demand: dm ? +dm[0] : null,
                 restr: cells.slice(k + 1).filter((x) => !/^\d+$/.test(x)).join(" "),
-              });
+              }));
             }
           }
           continue;
@@ -282,7 +293,7 @@
           remarks: map.remarks != null ? cellLines(tds[map.remarks]).join(" ") : "",
           slots,
           crsConflicts: (conflictsAttr != null ? conflictsAttr : confCell) || "",
-          pools: slots ? [{ unit: map.unit != null ? (cellLines(tds[map.unit])[0] || "") : "", avail: slots.avail, total: slots.total, restr: map.restr != null ? cellLines(tds[map.restr]).join(" ") : "" }] : [],
+          pools: slots ? [Object.assign(C.parseUnitCell(map.unit != null ? cellLines(tds[map.unit]).join(" ") : ""), { avail: slots.avail, total: slots.total, demand: slots.demand, restr: map.restr != null ? cellLines(tds[map.restr]).join(" ") : "" })] : [],
           prereq: "", coreq: "",
           crsLink: link ? link.href || link.getAttribute("href") : "",
           seenAt: opts.now || Date.now(),
@@ -406,9 +417,15 @@
    */
   C.slotsFor = function (s) {
     if (!s || !s.slots) return null;
-    let avail = 0, total = 0, reservedN = 0, mine = false;
+    let avail = 0, total = 0, reservedN = 0, mine = false, myDemand = 0;
     const others = [];
-    for (const p of C.poolsOf(s)) {
+    const pools = C.poolsOf(s);
+    // some classes list demand per pool (block pools), others one demand for the whole class
+    const perPool = pools.length > 1 && pools.every((p) => p.demand != null);
+    for (const p of pools) {
+      // freshman block pools: held for that block's students (Cutoff plans regular batch runs)
+      if (p.block) { others.push("block " + p.block); reservedN += p.total; continue; }
+      if (perPool) myDemand += p.demand;
       const barred = C.parseBarred(p.restr);
       if (barred.some((b) => C.isMe(b))) { others.push("not " + barred.join(", ")); reservedN += p.total; continue; }
       const toks = C.parseFor(p.restr);
@@ -422,14 +439,14 @@
       avail += Math.min(p.avail, open);
       total += open;
     }
-    const out = { avail, total, demand: s.slots.demand, raw: s.slots, mine };
+    const out = { avail, total, demand: perPool ? myDemand : s.slots.demand, raw: s.slots, mine };
     if (reservedN) { out.reservedN = reservedN; out.others = [...new Set(others)]; }
     if (total === 0 && reservedN) out.reserved = true;
     return out;
   };
   /** Short text of every unit's restriction, e.g. "MATH: For: BS EM(5 slots) · MBBP: For: MBBP" */
   C.restrictionText = (s) => {
-    const ps = C.poolsOf(s).filter((p) => p.restr);
+    const ps = C.poolsOf(s).map((p) => (p.block ? Object.assign({}, p, { restr: ("Block " + p.block + (p.blockNote ? " (" + p.blockNote + ")" : "") + " " + (p.restr || "")).trim() }) : p)).filter((p) => p.restr);
     return ps.length > 1 || (ps[0] && ps[0].unit && C.poolsOf(s).length > 1) ? ps.map((p) => (p.unit ? p.unit + ": " : "") + p.restr).join(" · ") : (ps[0] ? ps[0].restr : "");
   };
 
@@ -554,7 +571,11 @@
         if (!tds.length) continue;
         const codes = (cellLines(tds[map.code]).join(" ").match(/\b\d{5}\b/g) || []);
         if (codes.length < 2) continue;
-        const names = [...(tds[map.cls] || { querySelectorAll: () => [] }).querySelectorAll("strong, b")].map((x) => x.textContent.replace(/\s+/g, " ").trim());
+        const clsTd = tds[map.cls];
+        // freshman block rows ("B A1": Eng 13 + Math 108 + Math 22) bundle different courses: not lab pairs
+        if (clsTd && (clsTd.querySelector("span.B") || /^B\s+\S+/.test(cellLines(clsTd)[0] || ""))) continue;
+        const names = [...(clsTd || { querySelectorAll: () => [] }).querySelectorAll("strong, b")].map((x) => x.textContent.replace(/\s+/g, " ").trim());
+        if (new Set(names.map((n) => C.splitClassName(n).course)).size > 1) continue;
         // schedule cell: one block per class (meetings, then instructor/mode lines)
         const groups = [];
         let prevMeeting = false;

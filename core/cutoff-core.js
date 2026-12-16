@@ -7,7 +7,7 @@
   "use strict";
 
   const C = {};
-  C.VERSION = "1.0.1";
+  C.VERSION = "1.0.3";
 
   /* ───────────── time & days ───────────── */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -26,6 +26,9 @@
     return hh + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? "a" : "p");
   };
   C.fmtRange = (a, b, h24) => C.fmtTime(a, h24) + "–" + C.fmtTime(b, h24);
+  C.DAY_SHORT = { Mon: "M", Tue: "T", Wed: "W", Thu: "Th", Fri: "F", Sat: "S", Sun: "Su" };
+  /** Sort key for a class's meetings: first day, then start time. */
+  C.dayOrder = (ms) => { const m = (ms || [])[0]; if (!m) return 1e5; return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(m.days[0]) * 1440 + C.toMin(m.start); };
 
   /** "TTh" → ["Tue","Thu"]; returns null if the string isn't purely day letters. */
   C.parseDays = function (s) {

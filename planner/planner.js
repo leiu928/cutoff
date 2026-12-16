@@ -83,14 +83,31 @@
     const acts = {};
     Object.keys(C.PE_NAMES || {}).forEach((a) => (acts[a] = { code: a, offered: 0 }));
     Object.keys(C.PE_VENUES || {}).forEach((k) => { const [course, a] = k.split("|"); if (course === "PE 2") acts[a] = acts[a] || { code: a, offered: 0 }; });
+    // what's already in the plan (minus PE), to tell which PE sections fit
+    const others = picked().filter((o) => !C.isPE(o.course));
+    const hard = busyOn().filter((b) => b.hard);
     Object.values(CAT.sections).filter((x) => C.isPE(x.course)).forEach((x) => {
       const a = C.peActivity({ course: x.course, label: x.name });
       const e = (acts[a] = acts[a] || { code: a, offered: 0 });
-      if (!x.slots || x.slots.avail > 0) e.offered++;
-      if (x.title) e.title = x.title;
+      e.secs = e.secs || [];
+      const open = !x.slots || x.slots.avail > 0;
+      if (open) e.offered++;
+      if (x.title && !/^PE\b/i.test(x.title)) e.title = x.title;
+      const r = C.risk(C.slotsFor(x));
+      const fits = !others.some((o) => C.meetingsOverlap(o.meetings, x.meetings)) && !C.busyConflicts(x.meetings, hard).length;
+      e.secs.push({ id: x.id, course: x.course, name: x.name, meetings: x.meetings, open, ratio: r.ratio, level: r.level, fits });
     });
-    Object.values(acts).forEach((e) => { e.title = e.title || (C.PE_NAMES || {})[e.code] || ""; });
-    return Object.values(acts).sort((a, b) => (b.offered > 0) - (a.offered > 0) || (a.title || a.code).localeCompare(b.title || b.code));
+    Object.values(acts).forEach((e) => {
+      e.title = e.title || (C.PE_NAMES || {})[e.code] || "";
+      if (!e.secs) return;
+      e.secs.sort((a, b) => C.dayOrder(a.meetings) - C.dayOrder(b.meetings));
+      e.fit = e.secs.filter((x) => x.open && x.fits).length;
+      const ok = e.secs.filter((x) => x.open && isFinite(x.ratio));
+      e.best = ok.length ? Math.min(...ok.map((x) => x.ratio)) : null;
+      e.courses = [...new Set(e.secs.map((x) => x.course))];
+    });
+    // offered first: ones that fit your plan, then easiest to get
+    return Object.values(acts).sort((a, b) => (b.offered > 0) - (a.offered > 0) || (b.fit > 0) - (a.fit > 0) || (a.best ?? 99) - (b.best ?? 99) || (a.title || a.code).localeCompare(b.title || b.code));
   }
   const choicesFor = (label) => (S.curriculum.choices || {})[label] || [];
   const doneKeys = () => new Set((S.curriculum.passed || []).concat(S.curriculum.enrolled || []).map(C.codeKey));
@@ -477,18 +494,18 @@
       const others = pk.filter((o) => C.normCode(o.course) !== C.normCode(c.code));
       const col = meta(c.code).color;
       const open = ui.open[c.code];
-      tray += `<div class="course">
+      tray += `<div class="course ${c.later ? "later" : ""}">
         <div class="course-h" data-act="toggle-course" data-code="${esc(c.code)}">
           <span class="sw" style="background:${col}"></span>
           <div style="min-width:0">
-            <div class="course-code">${esc(c.code)} ${c.required === false ? `<span class="chip" style="font-size:9.5px">optional</span>` : ""}${c.swappedFrom ? `<span class="chip warn" style="font-size:9.5px" title="Recommended this term: ${esc(c.swappedFrom)}">in place of ${esc(c.swappedFrom)}</span>` : ""}${courseNeedsHTML(c.code)}${C.needsPairing(CAT.sections, c.code) ? `<a class="chip warn" style="font-size:9.5px" href="https://crs.upd.edu.ph/preenlistment" target="_blank" rel="noopener" title="Labs pair with specific lectures. Search this course in CRS Preenlistment once so Cutoff can learn the pairs.">pair labs ↗</a>` : ""}</div>
+            <div class="course-code">${esc(c.code)} ${c.later ? `<span class="chip info" style="font-size:9.5px" title="Left out of Generate and Enlist for this run">next run</span>` : c.required === false ? `<span class="chip" style="font-size:9.5px">optional</span>` : ""}${c.swappedFrom ? `<span class="chip warn" style="font-size:9.5px" title="Recommended this term: ${esc(c.swappedFrom)}">in place of ${esc(c.swappedFrom)}</span>` : ""}${courseNeedsHTML(c.code)}${C.needsPairing(CAT.sections, c.code) ? `<a class="chip warn" style="font-size:9.5px" href="https://crs.upd.edu.ph/preenlistment" target="_blank" rel="noopener" title="Labs pair with specific lectures. Search this course in CRS Preenlistment once so Cutoff can learn the pairs.">pair labs ↗</a>` : ""}</div>
             <div class="course-sub">${esc(titleOf(c.code)) || "&nbsp;"}</div>
-            <div class="course-pick ${cur ? "" : "none"}">${cur ? (isSlot(c.code) ? esc(cur.course) + " " : "") + esc(cur.label) + " · " + esc(when(cur)) : list.length ? `pick 1 of ${list.length}` : "no sections seen yet"}</div>
+            <div class="course-pick ${cur || c.later ? "" : "none"}">${c.later ? "saved for the next run" : cur ? (isSlot(c.code) ? esc(cur.course) + " " : "") + esc(cur.label) + " · " + esc(when(cur)) : list.length ? `pick 1 of ${list.length}` : "no sections seen yet"}</div>
           </div>
           <div class="course-tools">
             ${cur ? meterHTML(cur.slots, true) : ""}
             <button class="icon-btn ${c.locked ? "on" : ""}" data-act="lock" data-code="${esc(c.code)}" title="Lock this pick when generating">${c.locked ? "◆" : "◇"}</button>
-            <button class="icon-btn" data-act="req" data-code="${esc(c.code)}" title="Required / optional when generating">${c.required === false ? "opt" : "req"}</button>
+            <button class="icon-btn" data-act="req" data-code="${esc(c.code)}" title="Required, optional, or saved for the next run">${c.later ? "later" : c.required === false ? "opt" : "req"}</button>
             ${C.isGE(c.code) && !isSlot(c.code) ? `<button class="icon-btn" data-act="ge-swap" data-code="${esc(c.code)}" title="Take another GE this sem">⇄</button>` : ""}
             <button class="icon-btn" data-act="remove-course" data-code="${esc(c.code)}" title="Remove course">×</button>
           </div>
@@ -657,7 +674,7 @@
           <span>${meterHTML(o.slots)}</span></div>`).join("") : `<div class="empty">Nothing seen yet fits this window.</div>`}</div>`;
     }
     const cf = C.planConflicts(pk, busyOn().filter((b) => b.hard), { peBuffer: sp().peBuffer });
-    const missing = p.courses.filter((c) => !c.pick);
+    const missing = p.courses.filter((c) => !c.pick && !c.later);
     const pkByRisk = pk.slice().sort((a, b) => C.RISK_RANK[C.risk(b.slots).level] - C.RISK_RANK[C.risk(a.slots).level]);
     const m = C.metrics(pk);
     return `<div class="insp-sec"><div class="kicker">${esc(p.name)} · overview</div>
@@ -715,7 +732,9 @@
       </div></div></div>`;
     let right = `<div><div class="row" style="margin-bottom:12px"><span class="h2 grow">For ${esc(p.name)} · ${p.courses.length} courses</span>
       <button class="btn primary" data-act="generate" ${p.courses.length ? "" : "disabled"}>Generate schedules</button></div>`;
-    if (!p.courses.length) right += `<div class="empty">Add courses on the <a href="#plan">Plan</a> tab first. Mark a course <b>opt</b> if it's fine to drop, or <b>◆</b> lock a section you already have.</div>`;
+    if (!p.courses.length) right += `<div class="empty">Add courses on the <a href="#plan">Plan</a> tab first. Mark a course <b>opt</b> if it's fine to drop, <b>later</b> to save it for the next run, or <b>◆</b> lock a section you already have.</div>`;
+    const later = p.courses.filter((c) => c.later).map((c) => c.code);
+    if (later.length) right += `<div class="diag">Saved for the next run: <b>${esc(later.join(", "))}</b>. Left out here.</div>`;
     const g = ui.gen;
     if (g) {
       if (g.res.pending && g.res.pending.length) right += `<div class="diag"><b>Not posted yet, left out for now:</b> ${esc(g.res.pending.join(", "))}. These schedules leave room for them; <a href="#catalog">scan again</a> once they're up, then regenerate.</div>`;
@@ -755,7 +774,7 @@
     const pool = gePool();
     // stand-ins: required GEs from other terms; free-choice GEs too only if you want one this sem
     const swapPool = S.solver.geSwapFree ? pool : requiredGEPool();
-    const res = C.solve(CAT.sections, p.courses.map((c) => ({
+    const res = C.solve(CAT.sections, p.courses.filter((c) => !c.later).map((c) => ({
       code: c.code, required: c.required !== false, locked: c.locked, excluded: c.excluded, half: c.half,
       pool: isSlot(c.code) ? pool : undefined,
       // any GE may stand in for another (recommended one preferred)
@@ -1124,8 +1143,9 @@
     const pool = type === "list" ? item.any : type === "ge" ? Object.keys(C.GE_COURSES) : type === "pe" ? peList.map((a) => a.code) : type === "nstp" ? NSTP.map((n) => n[0]) : [];
     const draw = (root) => {
       const q = (($("#chQ", root) || {}).value || "").toLowerCase();
-      $("#chPicked", root).innerHTML = picks.length ? picks.map((c, k) => `<div class="pick-row"><b>${k + 1}</b><span class="grow">${esc(c)} <span class="muted">${esc(titleFor(c))}</span></span>${offered.has(C.codeKey(c)) ? `<span class="chip ok">offered</span>` : ""}<button class="icon-btn" data-up="${k}" title="Higher">↑</button><button class="icon-btn" data-rm="${k}">×</button></div>`).join("")
+      $("#chPicked", root).innerHTML = picks.length ? picks.map((c, k) => `<div class="pick-row"><b>${k + 1}</b><span class="grow">${type === "pe" ? `${esc((peList.find((a) => a.code === c) || {}).title || c)} <span class="muted">${esc(c)}${(() => { const a = peList.find((x) => x.code === c) || {}; return a.offered ? ` · ${a.fit || 0} of ${a.secs.length} fit` : peSeen ? " · not offered now" : ""; })()}</span>` : `${esc(c)} <span class="muted">${esc(titleFor(c))}</span>`}</span>${offered.has(C.codeKey(c)) ? `<span class="chip ok">offered</span>` : ""}<button class="icon-btn" data-up="${k}" title="Higher">↑</button><button class="icon-btn" data-rm="${k}">×</button></div>`).join("")
         : `<div class="muted" style="font-size:12.5px">Nothing picked yet.</div>`;
+      if (type === "pe") { $("#chPool", root).innerHTML = pePoolHTML(peList, picks, q); return; }
       if ($("#chPool", root)) $("#chPool", root).innerHTML = pool.filter((c) => !picks.includes(c) && (!q || (c + " " + titleFor(c)).toLowerCase().includes(q))).map((c) => {
         const st = type === "list" ? C.courseStatus(curr, c, passedSet) : { state: "ready", missing: [] };
         const done = passedSet.has(C.normCode(c));
@@ -1136,6 +1156,7 @@
     const known = [...new Set(C.courseCodes(CAT.sections).concat(Object.keys(curr.courses || {}), Object.keys(C.GE_COURSES || {})))].sort(C.compareCodes);
     modal("Choose: " + label, `
       <p class="note">${type === "pe" ? "Search and rank the PEs you'd like. Generate favours them." : type === "nstp" ? "Pick your NSTP component." : type === "free" ? "Add any courses you'd like, in order of preference." : type === "ge" ? "Mark the GEs you'd like. <b>GE (any)</b> favours them." : "Pick courses for this slot, in order of preference."}</p>
+      ${type === "pe" && !peSeen ? `<p class="note">No PE sections scanned yet: open PE 2 on CRS's Schedule of Classes to see what's offered.</p>` : ""}
       ${type === "pe" ? `<div class="row" style="margin:4px 0 12px"><span style="font-size:13px">Generate should</span><select class="input" id="chPeMode"><option value="">prefer these</option><option value="1" ${S.pe.only ? "selected" : ""}>use only these</option></select></div>` : ""}
       ${type === "free" || type === "ge" ? `<div class="row" style="margin:4px 0 12px"><span style="font-size:13px">When?</span><select class="input" id="chWhen"><option value="any">Whenever it fits (any term)</option>${curr.terms.map((t, k) => `<option value="${k}">${esc(t.label)}</option>`).join("")}</select></div>` : ""}
       <div class="kicker" style="margin:4px 0 6px">Your picks</div><div id="chPicked"></div>
@@ -1216,9 +1237,10 @@
     const p = mainPlan();
     p.launch = p.launch || {};
     const st = p.launch.state || {};
-    const withPick = p.courses.filter((c) => c.pick && optByKey(c.code, c.pick));
+    const withPick = p.courses.filter((c) => !c.later && c.pick && optByKey(c.code, c.pick));
     const open = withPick.filter((c) => st[c.code] !== "done");
-    const unpicked = p.courses.filter((c) => !c.pick && st[c.code] !== "done");
+    const unpicked = p.courses.filter((c) => !c.later && !c.pick && st[c.code] !== "done");
+    const later = p.courses.filter((c) => c.later).map((c) => c.code);
 
     // hold spots for courses without a pick yet (not posted, or posted but not picked),
     // so extras don't fill all 20 before they're in; PE gets one more (it's in high demand)
@@ -1289,6 +1311,7 @@
       ${(() => { const need = withPick.filter((c) => C.needsPairing(CAT.sections, c.code)).map((c) => c.code); return need.length ? `<div class="diag bad"><b>${esc(need.join(", "))}</b>: labs pair with specific lectures. Search ${need.length > 1 ? "them" : "it"} once in <a href="https://crs.upd.edu.ph/preenlistment" target="_blank" rel="noopener">CRS Preenlistment</a> so Cutoff learns the pairs.</div>` : ""; })()}
       ${(ui.alerts || []).length ? `<div class="diag bad">Slots dropping: ${ui.alerts.map((a) => `<b>${esc(a.course)} ${esc(a.label)}</b> ${a.from} → ${a.to}`).join(", ")}</div>` : ""}
       ${unpicked.length ? `<div class="diag">${unpicked.map((c) => `<b>${esc(c.code)}</b> ${C.optionsFor(CAT.sections, c.code).length ? "not picked" : "not posted yet"}`).join(", ")}. Keeping <input class="input" type="number" min="0" max="10" style="width:54px;padding:2px 6px" value="${per}" data-change="enl-reserve"> spots for each${unpicked.some((c) => C.isPE(c.code)) && per ? " (+1 for PE)" : ""}.</div>` : ""}
+      ${later.length ? `<div class="diag">Saved for the next run: <b>${esc(later.join(", "))}</b>. No spots held for ${later.length > 1 ? "them" : "it"}.</div>` : ""}
       ${skipped.length ? `<div class="diag">Left out by you: ${skipped.map((c) => `${esc(c.code)} (${c.enlistSkip.length})`).join(", ")} <button class="btn ghost sm" data-act="enl-unskip">Put back</button></div>` : ""}
       ${withPick.length ? list + outcomeHTML + after : `<div class="empty">Pick sections on the <a href="#plan">Plan</a> tab first.</div>`}
     </div>`;
@@ -1357,6 +1380,23 @@
       </div></div>`;
   }
 
+  /** "M 8–10a" for a PE section chip */
+  const secWhen = (ms) => (ms || []).map((m) => m.days.map((d) => C.DAY_SHORT[d] || d).join("") + " " + C.fmtRange(m.start, m.end, S.settings.h24)).join(", ") || "TBA";
+  /** PE chooser list: offered activities with their sections, then the rest of the catalog folded away. */
+  function pePoolHTML(list, picks, q) {
+    const match = (a) => !picks.includes(a.code) && (!q || (a.code + " " + a.title).toLowerCase().includes(q));
+    const on = list.filter((a) => a.offered > 0 && match(a)), off = list.filter((a) => !a.offered && match(a));
+    const venue = (a) => { const v = C.peVenue("PE 2", a.code); return v ? v.building.replace(/,.*$/, "") : ""; };
+    const row = (a) => `<button class="pe-opt" data-add="${esc(a.code)}">
+        <span class="pe-top"><b>${esc(a.title || a.code)}</b> <span class="muted">${esc(a.code)}${a.courses && a.courses.some((c) => !/^PE 2$/i.test(c)) ? " · " + esc(a.courses.join(", ")) : ""}</span>
+          <span class="grow"></span>${a.fit ? `<span class="chip ok">${a.fit} fit</span>` : `<span class="chip bad">none fit</span>`}${a.best != null ? `<span class="chip ${a.best <= 1 ? "ok" : a.best <= 2.5 ? "warn" : "bad"}" title="Fewest people per slot among its sections">${a.best.toFixed(1)}×</span>` : ""}</span>
+        <span class="pe-secs">${a.secs.map((x) => `<i class="${!x.open ? "full" : x.fits ? "fit" : "clash"}" title="${esc(x.name)} · ${isFinite(x.ratio) ? x.ratio.toFixed(1) + "× demand" : "full"}${x.fits ? "" : " · clashes with your plan"}">${esc(secWhen(x.meetings))}</i>`).join("")}</span>
+        ${venue(a) ? `<em>usually at ${esc(venue(a))}</em>` : ""}</button>`;
+    return (on.length ? `<div class="kicker" style="margin:2px 0 4px">Offered now · ${on.length}</div>${on.map(row).join("")}` : "")
+      + (off.length ? `<details class="pe-off" ${on.length ? "" : "open"}><summary>${list.some((a) => a.offered) ? "Not offered this term" : "Catalog"} · ${off.length}</summary>${off.map((a) => `<button class="pe-opt off" data-add="${esc(a.code)}"><span class="pe-top"><b>${esc(a.title || a.code)}</b> <span class="muted">${esc(a.code)}</span></span></button>`).join("")}</details>` : "")
+      || `<div class="muted" style="font-size:12.5px">No match.</div>`;
+  }
+
   /** Preferred PEs in Settings: your picks, and a Choose… that opens the full catalog. */
   function peActivitiesHTML() {
     const all = peActivities();
@@ -1364,7 +1404,7 @@
     const open = all.filter((a) => a.offered > 0).length;
     return `<div class="row wrap" style="gap:6px">${S.pe.acts.map((c) => `<button class="pe-chip on" data-act="pe-toggle" data-code="${esc(c)}" title="Remove">★ ${esc(name(c))} <span>${esc(c)}</span></button>`).join("") || `<span class="muted" style="font-size:12.5px">None yet</span>`}
       <button class="btn sm" data-act="pe-choose">Choose…</button></div>
-      <p class="muted" style="font-size:12px;margin:8px 0 0">${all.length} activities in CRS's catalog${open ? `, ${open} offered now` : ""}.</p>`;
+      <p class="muted" style="font-size:12px;margin:8px 0 0">${open ? `${open} offered now · see them in Choose…` : `Open PE 2 on CRS to see what's offered.`}</p>`;
   }
 
   /* ───────────── exports ───────────── */
@@ -1562,7 +1602,14 @@
       save(); render();
     },
     lock: (el, e) => { e.stopPropagation(); const c = ensureCourse(el.dataset.code); if (!c.pick && !c.locked) return toast("Pick a section first"); c.locked = c.locked ? null : c.pick; save(); render(); },
-    req: (el, e) => { e.stopPropagation(); const c = ensureCourse(el.dataset.code); c.required = c.required === false; save(); render(); },
+    // req → opt → later (next run: out of Generate and Enlist) → req
+    req: (el, e) => {
+      e.stopPropagation(); const c = ensureCourse(el.dataset.code);
+      if (c.later) { delete c.later; c.required = true; }
+      else if (c.required === false) { c.later = true; c.pick = null; c.locked = null; toast(c.code + ": saved for the next run"); }
+      else c.required = false;
+      save(); render();
+    },
     "ge-swap": (el, e) => { e.stopPropagation(); geSwapModal(el.dataset.code); },
     "remove-course": (el, e) => { e.stopPropagation(); const p = plan(); p.courses = p.courses.filter((c) => c.code !== el.dataset.code); save(); render(); },
     "add-code": (el) => { ensureCourse(el.dataset.code); ui.open[el.dataset.code] = true; save(); render(); toast(el.dataset.code + " added to " + plan().name); },
@@ -1655,12 +1702,14 @@
     round2: () => {
       // keep what you got (locked), clear what you didn't, then regenerate the rest
       const p = mainPlan(), st = (p.launch && p.launch.state) || {};
+      const back = p.courses.filter((c) => c.later).map((c) => c.code);
       p.courses.forEach((c) => {
+        delete c.later;
         delete c.launchPick;
         if (st[c.code] === "done") c.locked = c.pick;
         else if (st[c.code] === "failed") { c.excluded = (c.excluded || []).concat(c.pick ? [c.pick] : []); c.pick = null; c.locked = null; }
       });
-      term().activePlan = p.id; save(); location.hash = "#generate"; toast("Got classes are locked. Generate fills the rest.");
+      term().activePlan = p.id; save(); location.hash = "#generate"; toast("Got classes are locked." + (back.length ? " " + back.join(", ") + " is back." : "") + " Generate fills the rest.");
     },
     set: (el) => { const f = el.dataset.field; let v = el.dataset.v; if (f === "h24" || f === "autoCapture" || f === "gridAuto") v = !!v; S.settings[f] = v; save(); render(); },
     "big-result": (el) => bigResult(+el.dataset.i),

@@ -499,4 +499,4 @@ t("Barred restrictions: closed to the named program, open to others", () => {
   assert.strictEqual(C.slotsFor(both).avail, 15);
   C.setWho({});
 });
-console.log(`\n${pass} passed (v1.0.1)`);
+console.log(`\n${pass} passed (v1.0.3)`);

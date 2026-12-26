@@ -188,6 +188,95 @@ t("Enlist list never clashes with classes you already won", () => {
   assert.ok(!codes.includes("81001"), codes.join(","));
   assert.ok(codes.includes("81002") && codes.includes("81003"));
   assert.ok(L.warnings.some((w) => /already have/.test(w)));
+  // every section clashes: say so
+  const L2 = C.enlistList(sections, [{ code: "PE 2", pick: "81001" }], { fixed: [got, C.optionsFor(sections, "PE 2").find((o) => o.key === "81002"), C.optionsFor(sections, "PE 2").find((o) => o.key === "81003")].map((o) => Object.assign({}, o, { course: "X" })), prefs: C.DEFAULT_PREFS });
+  assert.strictEqual(L2.rows.length, 0);
+  assert.ok(L2.warnings.some((w) => /No open section of PE 2/.test(w)), L2.warnings.join(";"));
+});
+t("Round 2: several missed courses, listed around the classes you won", () => {
+  const head = `<table><thead><tr><th>Class Code</th><th>Class</th><th>Credits</th><th>Schedule</th><th>Remarks</th><th>Enlisting Unit</th><th>Available Slots / Total Slots</th><th>Demand</th><th>Restrictions</th></tr></thead><tbody>`;
+  const r = (code, name, units, sched, av, dem) => `<tr><td>${code}</td><td>${name}</td><td>${units}</td><td>${sched}<br>INSTRUCTOR, X</td><td></td><td>U</td><td><strong>${av}</strong> / ${av}</td><td>${dem}</td><td></td></tr>`;
+  const html = head + [
+    // won in round 1
+    r(90001, "CS 31 WFU2", "3.0", "WF 10-11:30AM lec AECH 1", 30, 30), r(90002, "Soc Sci 1 THU-7", "3.0", "TTh 10-11:30AM lec PH 207", 40, 40),
+    // missed: Math 22, Physics 71, PE 2
+    r(91001, "Math 22 THW-WW-7", "4.0", "TTh 1-2:30PM lec MB 307; W 1-2PM lec TBA", 20, 90), r(91002, "Math 22 THV-WV-3", "4.0", "TTh 11:30AM-1PM lec MB 303; W 12-1PM lec TBA", 20, 40),
+    r(91003, "Math 22 WFX", "4.0", "WF 10-11:30AM lec MB 301; M 3-4PM lec TBA", 20, 10), r(91004, "Math 22 THX-WX-1", "4.0", "TTh 2:30-4PM lec MB 301; W 3-4PM lec TBA", 20, 50),
+    r(92001, "Physics 71 THX-FX-2", "4.0", "TTh 2:30-4PM lec NIP F204; F 2:30-4PM disc NIP", 25, 60), r(92002, "Physics 71 MWY", "4.0", "MW 4-5:30PM lec NIP F204; F 4-5:30PM disc NIP", 25, 30),
+    r(93001, "PE 2 CH THE", "2.0", "TTh 11AM-12PM PE TBA", 20, 60), r(93002, "PE 2 CH SBC", "2.0", "S 8-10AM PE TBA", 20, 70),
+    r(93003, "PE 2 BD WFB", "2.0", "WF 8-9AM PE TBA", 24, 190), r(93004, "PE 2 OBS THB", "2.0", "TTh 8-9AM PE TBA", 25, 40),
+    r(93005, "PE 2 CH WEG", "2.0", "W 11AM-1PM PE TBA", 20, 30),
+  ].join("") + "</tbody></table>";
+  const sections = {}; C.parseCRSDocument(new JSDOM(html).window.document).forEach((x) => (sections[x.id] = x));
+  const opt = (course, key) => C.optionsFor(sections, course).find((o) => o.key === key);
+  const fixed = [opt("CS 31", "90001"), opt("Soc Sci 1", "90002")];
+  const prefs = Object.assign({}, C.DEFAULT_PREFS, { peBuffer: { minutes: 30, hard: true }, pe: { acts: ["CH", "BD", "OBS"], only: true } });
+  const L = C.enlistList(sections, [{ code: "Math 22", pick: "91001" }, { code: "Physics 71", pick: "92002" }, { code: "PE 2", pick: "93002" }], { fixed, prefs, isMajor: () => false });
+  // nothing clashes with what you won (overlap, or under 30 min next to PE)
+  L.rows.forEach((x) => assert.ok(C.compatible(x.option, fixed, prefs.peBuffer), x.code + " clashes with a class you have"));
+  const codes = L.rows.map((x) => x.code);
+  assert.ok(!codes.includes("93001"), "PE CH THE overlaps Soc Sci");       // the case from your screenshot
+  assert.ok(!codes.includes("91003"), "Math 22 WFX overlaps CS 31");
+  assert.ok(!codes.includes("93005"), "PE right after CS 31 / near Soc Sci, under 30 min");
+  // every missed course is on the list, picks first
+  ["Math 22", "Physics 71", "PE 2"].forEach((c) => assert.ok(L.rows.some((x) => x.course === c), c + " missing"));
+  assert.deepStrictEqual(L.rows.slice(0, 3).map((x) => x.role), ["pick", "pick", "pick"]);
+  // a backup may clash with another missed course's pick (CRS keeps the higher one) but never ranks above it
+  L.rows.forEach((x, i) => { if (x.role !== "pick") L.rows.slice(0, 3).forEach((pk) => { if (pk.course !== x.course && C.meetingsOverlap(pk.option.meetings, x.option.meetings)) assert.ok(i > 2); }); });
+  // units: 6 won + 4 + 4 + 2 = 16, no warning; outcomes never pass 21 with what you have
+  assert.strictEqual(L.units, 16); assert.ok(!L.warnings.length, L.warnings.join(";"));
+  const sim = C.simulateEnlist(L.rows, { runs: 3000, maxUnits: 21 - 6 });
+  sim.forEach((o) => {
+    assert.ok(o.options.reduce((a, x) => a + x.units, 0) <= 15);
+    o.options.forEach((x) => assert.ok(C.compatible(x, fixed, null)));
+    const cs = o.options.map((x) => x.course); assert.strictEqual(new Set(cs).size, cs.length);
+  });
+});
+t("Enlist list holds up on random term data (300 cases)", () => {
+  let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const DAYS = ["M", "T", "W", "Th", "F", "S", "MW", "TTh", "WF"];
+  const ACTS = ["CH", "BD", "OBS", "AR", "LD", "RF"];
+  const fmt = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); const ap = hh >= 12 ? "PM" : "AM"; const h12 = ((hh + 11) % 12) + 1; return h12 + (mm ? ":" + String(mm).padStart(2, "0") : "") + ap; };
+  const head = `<table><thead><tr><th>Class Code</th><th>Class</th><th>Credits</th><th>Schedule</th><th>Remarks</th><th>Enlisting Unit</th><th>Available Slots / Total Slots</th><th>Demand</th><th>Restrictions</th></tr></thead><tbody>`;
+  for (let k = 0; k < 300; k++) {
+    let id = 10000, rows = [];
+    const courses = ["Math 22", "Physics 71", "Eng 13", "PE 2"];
+    for (const c of courses) {
+      const n = 2 + Math.floor(rnd() * 7);
+      for (let i = 0; i < n; i++) {
+        const st = 7 + Math.floor(rnd() * 18) / 2, len = c === "PE 2" ? pick([1, 2]) : pick([1, 1.5, 3]);
+        const name = c === "PE 2" ? `PE 2 ${pick(ACTS)} S${i}` : `${c} S${i}`;
+        const av = Math.floor(rnd() * 30), dem = Math.floor(rnd() * 200);
+        rows.push(`<tr><td>${id++}</td><td>${name}</td><td>${c === "PE 2" ? "2.0" : "3.0"}</td><td>${pick(DAYS)} ${fmt(st)}-${fmt(st + len)} lec TBA<br>X</td><td></td><td>U</td><td><strong>${av}</strong> / ${Math.max(av, 1)}</td><td>${dem}</td><td></td></tr>`);
+      }
+    }
+    const sections = {}; C.parseCRSDocument(new JSDOM(head + rows.join("") + "</tbody></table>").window.document).forEach((x) => (sections[x.id] = x));
+    // first course is already won; the rest are wanted with a random pick
+    const won = C.optionsFor(sections, courses[0]);
+    if (!won.length) continue;
+    const fixed = [pick(won)];
+    const want = courses.slice(1).map((c) => { const o = C.optionsFor(sections, c); return o.length ? { code: c, pick: pick(o).key } : null; }).filter(Boolean);
+    const only = rnd() < 0.5, acts = ACTS.slice(0, 1 + Math.floor(rnd() * 3));
+    const prefs = Object.assign({}, C.DEFAULT_PREFS, { peBuffer: { minutes: 30, hard: rnd() < 0.5 }, pe: { acts, only } });
+    const max = 5 + Math.floor(rnd() * 16);
+    const L = C.enlistList(sections, want, { fixed, prefs, maxClasses: max });
+    const keys = L.rows.map((x) => x.option.key);
+    assert.strictEqual(new Set(keys).size, keys.length, "duplicate class");
+    assert.ok(L.rows.length <= max, "over the cap");
+    L.rows.forEach((x, i) => {
+      assert.strictEqual(x.rank, i + 1);
+      assert.ok(C.compatible(x.option, fixed, prefs.peBuffer), "clashes with a won class");
+      assert.ok(x.chance > 0, "zero-chance class listed");
+      if (x.course === "PE 2" && only && x.role !== "pick") assert.ok(acts.includes(C.peActivity(x.option)), "PE outside only-these");
+    });
+    // PE rows follow your order
+    const pr = L.rows.filter((x) => x.course === "PE 2").map((x) => C.peRank(x.option, prefs.pe));
+    for (let i = 1; i < pr.length; i++) assert.ok(pr[i] >= pr[i - 1], "PE order " + pr.join(","));
+    // within a course, the pick is first unless a preferred PE outranks it
+    want.forEach((w) => { const rs = L.rows.filter((x) => x.course === w.code); const pi = rs.findIndex((x) => x.role === "pick"); if (pi > 0 && w.code !== "PE 2") assert.fail("pick not first for " + w.code); });
+    C.simulateEnlist(L.rows, { runs: 200, maxUnits: 21 - 3 }).forEach((o) => o.options.forEach((x) => assert.ok(C.compatible(x, fixed, null))));
+  }
 });
 console.log(`\n${pass} passed`);
 

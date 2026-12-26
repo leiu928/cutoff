@@ -1238,7 +1238,8 @@
     const queue = {};
     for (const { c, o } of picks) {
       // a pick that clashes with a class you already have would only be dropped by CRS
-      if (fits(o)) add(c, o, "pick", 0); else per[c.code] = { chance: 0, entries: 0 };
+      // ...and so would one with no slots open to you
+      if (fits(o) && C.drawChance(o) > 0) add(c, o, "pick", 0); else per[c.code] = { chance: 0, entries: 0 };
       const others = picks.filter((x) => x.c !== c).map((x) => x.o).concat(fixed);
       const tag = (x) => (inst ? C.instructorTag(x, inst) : null);
       const twins = optsOf(c.code).filter((x) => x.key !== o.key && C.timeSig(x) === C.timeSig(o) && usable(x, c))
@@ -1305,6 +1306,10 @@
     const warnings = [];
     const bad = picks.filter((x) => !fits(x.o)).map((x) => x.c.code);
     if (bad.length) warnings.push(`Your pick for ${bad.join(", ")} clashes with a class you already have. It's left off; its other sections fill in.`);
+    const shut = picks.filter((x) => fits(x.o) && !(C.drawChance(x.o) > 0)).map((x) => x.c.code);
+    const none = courses.filter((c) => !entries.some((e) => e.c.code === c.code) && optsOf(c.code).length).map((c) => c.code);
+    if (none.length) warnings.push(`No open section of ${none.join(", ")} fits around your classes. Try again in the next run or ask the department.`);
+    if (shut.length) warnings.push(`Your pick for ${shut.join(", ")} has no slots open to you. It's left off; its other sections fill in.`);
     if (units > (opts.maxUnits || C.PREENLIST.maxUnits)) warnings.push(`Your picks are ${units} units; the batch run grants up to ${C.PREENLIST.maxUnits}. Lower-ranked classes past that get dropped.`);
     if (peN > C.PREENLIST.maxPE) warnings.push("Only 1 PE is granted (2 if graduating).");
     return { rows, courses: per, classes: used.size, units, warnings };

@@ -7,7 +7,7 @@
   "use strict";
 
   const C = {};
-  C.VERSION = "1.0.3";
+  C.VERSION = "1.0.4";
 
   /* ───────────── time & days ───────────── */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -710,6 +710,8 @@
 
   /** PE activity code: "PE 2 AKD TIJ" → "AKD". */
   C.peActivity = (o) => (C.isPE(o.course) ? String(o.label || o.name || "").trim().split(/\s+/)[0].toUpperCase() : null);
+  /** Where a PE section's activity sits in your preferred list (0 = first); past the end if it isn't on it. */
+  C.peRank = (o, pe) => { const acts = (pe && pe.acts) || []; const i = acts.indexOf(C.peActivity(o)); return i < 0 ? acts.length : i; };
   C.isPreferredPE = (o, pe) => !!(pe && pe.acts && pe.acts.length && C.isPE(o.course) && pe.acts.includes(C.peActivity(o)));
 
   /** Instructor list match. list: [{name, course?}] or strings. */
@@ -1015,6 +1017,11 @@
       const n = options.filter((o) => C.isPE(o.course) && !C.isPreferredPE(o, prefs.pe)).length;
       P("Not one of your PEs", n * 8);
     }
+    if (prefs.pe && prefs.pe.acts && prefs.pe.acts.length > 1) {
+      // #1 beats #2 beats #3…
+      const r = options.filter((o) => C.isPreferredPE(o, prefs.pe)).reduce((a, o) => a + C.peRank(o, prefs.pe), 0);
+      if (r) P("Lower on your PE list", r * 2);
+    }
     if (prefs.gePicks && prefs.gePicks.codes && prefs.gePicks.codes.length) {
       const named = new Set(prefs.gePicks.named || []);
       const n = options.filter((o) => C.isGE && C.isGE(o.course) && !named.has(C.codeKey(o.course)) && !prefs.gePicks.codes.includes(C.codeKey(o.course))).length;
@@ -1210,26 +1217,34 @@
     const picks = courses.map((c) => ({ c, o: c.pick ? optsOf(c.code).find((x) => x.key === c.pick) : null })).filter((x) => x.o);
     const used = new Set(), entries = [], per = {};
     const major = opts.isMajor || (() => false);
-    const usable = (o, c) => !(c.skip || []).includes(o.key) && C.drawChance(o) > 0;
+    const pe = prefs.pe && prefs.pe.acts && prefs.pe.acts.length ? prefs.pe : null;
+    // "Only these" PEs: other activities never go on the list
+    const usable = (o, c) => !(c.skip || []).includes(o.key) && C.drawChance(o) > 0 && !(pe && pe.only && C.isPE(c.code) && !C.isPreferredPE(o, pe));
+    const roleN = { pick: 0, "same time": 1, backup: 2 };
+    // your order within a course: PE activity rank first, then your pick, same time, then how well it fits
+    const prefKey = (e) => [C.isPE(e.c.code) && pe ? C.peRank(e.o, pe) : 0, roleN[e.role], e.qi];
     // each option is one row in CRS's "desired classes" (a lab + its lecture count as one)
-    const add = (c, o, role) => {
+    const add = (c, o, role, qi) => {
       const fresh = [o.key];
       used.add(o.key);
       const P = per[c.code] || (per[c.code] = { chance: 0, entries: 0 });
       P.chance = 1 - (1 - P.chance) * (1 - C.drawChance(o));
       P.entries++;
-      entries.push({ c, o, role, fresh });
+      entries.push({ c, o, role, fresh, qi: qi || 0 });
     };
     const queue = {};
     for (const { c, o } of picks) {
-      add(c, o, "pick");
+      add(c, o, "pick", 0);
       const others = picks.filter((x) => x.c !== c).map((x) => x.o);
       const tag = (x) => (inst ? C.instructorTag(x, inst) : null);
       const twins = optsOf(c.code).filter((x) => x.key !== o.key && C.timeSig(x) === C.timeSig(o) && usable(x, c))
         .sort((a, b) => ((tag(b) === "prefer") - (tag(a) === "prefer")) || ((tag(a) === "avoid") - (tag(b) === "avoid")) || C.drawChance(b) - C.drawChance(a));
       const backups = C.alternatives(sections, c.code, others, busy, prefs)
         .map((x) => x.option).filter((x) => C.timeSig(x) !== C.timeSig(o) && usable(x, c) && !x.tba);
-      queue[c.code] = twins.map((x) => [x, "same time"]).concat(backups.map((x) => [x, "backup"]));
+      let q = twins.map((x) => [x, "same time"]).concat(backups.map((x) => [x, "backup"])).map((x, i) => x.concat([i + 1]));
+      // PE: your preferred activities get on the list first, in your order
+      if (C.isPE(c.code) && pe) q = q.map((x) => ({ x, r: C.peRank(x[0], pe) })).sort((a, b) => a.r - b.r || a.x[2] - b.x[2]).map((y) => y.x);
+      queue[c.code] = q;
     }
     // every course gets one fallback first, so none depends on a single class:
     // a same-time section if there is one, else the best other time (majors first)
@@ -1238,7 +1253,7 @@
       if (used.size >= max) break;
       const q = queue[c.code];
       while (q.length && used.has(q[0][0].key)) q.shift();
-      if (q.length) { const [o, role] = q.shift(); add(c, o, role); }
+      if (q.length) { const [o, role, qi] = q.shift(); add(c, o, role, qi); }
     }
     // greedy: next entry = most extra chance per new class
     for (;;) {
@@ -1248,11 +1263,11 @@
         const q = queue[c.code];
         while (q.length && used.has(q[0][0].key)) q.shift();
         if (!q.length) continue;
-        const [o, role] = q[0];
+        const [o, role, qi] = q[0];
         const cost = 1;
         if (used.size + cost > max) continue;
         const gain = (1 - per[c.code].chance) * C.drawChance(o) / cost;
-        if (!best || gain > best.gain) best = { c, o, role, gain };
+        if (!best || gain > best.gain) best = { c, o, role, qi, gain };
       }
       if (!best) break;
       // once odds look settled, still fill the list (extras never cost a class you'd keep,
@@ -1262,22 +1277,30 @@
           .sort((a, b) => per[a.code].entries - per[b.code].entries || per[a.code].chance - per[b.code].chance)
           .find((c) => used.size + 1 <= max);
         if (!next) break;
-        const [o, role] = queue[next.code].shift();
-        add(next, o, role);
+        const [o, role, qi] = queue[next.code].shift();
+        add(next, o, role, qi);
         continue;
       }
       queue[best.c.code].shift();
-      add(best.c, best.o, best.role);
+      add(best.c, best.o, best.role, best.qi);
     }
     // majors rank first (they win clashes and the 21-unit cut), the rest after, in the order added
     const ordered = entries.filter((e) => major(e.c.code)).concat(entries.filter((e) => !major(e.c.code)));
+    // you win at most one class per course, and the higher-ranked one is kept: so within each course,
+    // rank by what you'd rather have (not by odds). Each course keeps the same places in the list.
+    const cmp = (a, b) => { const x = prefKey(a), y = prefKey(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+    const byCourse = {};
+    ordered.forEach((e) => (byCourse[e.c.code] = byCourse[e.c.code] || []).push(e));
+    Object.values(byCourse).forEach((l) => l.sort(cmp));
+    const nextOf = {};
+    for (let i = 0; i < ordered.length; i++) { const k = ordered[i].c.code; nextOf[k] = nextOf[k] || 0; ordered[i] = byCourse[k][nextOf[k]++]; }
     // one row per desired class, in rank order
     const rows = ordered.map((e, i) => ({ rank: i + 1, code: e.o.classCodes.join(" + ") || "—", codes: e.o.classCodes, course: e.c.code, major: major(e.c.code), option: e.o, part: e.o, role: e.role, chance: C.drawChance(e.o), unpaired: !!e.o.unpaired }));
     const units = picks.reduce((a, x) => a + (x.o.units || 0), 0);
-    const pe = picks.filter((x) => C.isPE(x.c.code)).length;
+    const peN = picks.filter((x) => C.isPE(x.c.code)).length;
     const warnings = [];
     if (units > (opts.maxUnits || C.PREENLIST.maxUnits)) warnings.push(`Your picks are ${units} units; the batch run grants up to ${C.PREENLIST.maxUnits}. Lower-ranked classes past that get dropped.`);
-    if (pe > C.PREENLIST.maxPE) warnings.push("Only 1 PE is granted (2 if graduating).");
+    if (peN > C.PREENLIST.maxPE) warnings.push("Only 1 PE is granted (2 if graduating).");
     return { rows, courses: per, classes: used.size, units, warnings };
   };
 

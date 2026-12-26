@@ -153,6 +153,27 @@ t("Preenlistment block rows are not lab pairs", () => {
   <td>For new first year BS Math students</td><td></td><td>18 / 18 | 19</td><td>Add to my desired classes</td></tr></tbody></table>`;
   assert.strictEqual(C.parsePairs(new JSDOM(html).window.document).length, 0);
 });
+t("PE enlist list follows your preferred PEs: only these, in your order", () => {
+  const head = `<table><thead><tr><th>Class Code</th><th>Class</th><th>Credits</th><th>Schedule</th><th>Remarks</th><th>Enlisting Unit</th><th>Available Slots / Total Slots</th><th>Demand</th><th>Restrictions</th></tr></thead><tbody>`;
+  const r = (code, name, sched, av, dem) => `<tr><td>${code}</td><td>${name}</td><td>2.0</td><td>${sched}<br>INSTRUCTOR, X</td><td></td><td>DPE</td><td><strong>${av}</strong> / ${av}</td><td>${dem}</td><td></td></tr>`;
+  const html = head + [
+    r(71001, "PE 2 CPW MAB", "M 7-9AM PE TBA", 20, 140), r(71002, "PE 2 AR MAB", "M 7-9AM PE TBA", 20, 400),
+    r(71003, "PE 2 BD WFB", "WF 8-9AM PE TBA", 24, 190), r(71004, "PE 2 CH SBC", "S 8-10AM PE TBA", 20, 70),
+    r(71005, "PE 2 OBS THB", "TTh 8-9AM PE TBA", 25, 40), r(71006, "PE 2 LD TAB", "T 7-9AM PE TBA", 25, 5),
+    r(71007, "PE 2 MJ FEG", "F 11AM-1PM PE TBA", 25, 3), r(71008, "PE 2 CH WCD", "W 9-11AM PE TBA", 20, 44),
+  ].join("") + "</tbody></table>";
+  const sections = {}; C.parseCRSDocument(new JSDOM(html).window.document).forEach((x) => (sections[x.id] = x));
+  const pe = { acts: ["CPW", "BD", "CH", "BW-T", "OBS", "FB"], only: true };
+  const L = C.enlistList(sections, [{ code: "PE 2", pick: "71001" }], { prefs: Object.assign({}, C.DEFAULT_PREFS, { pe }) });
+  const acts = L.rows.map((x) => C.peActivity(x.option));
+  assert.ok(!acts.includes("LD") && !acts.includes("MJ") && !acts.includes("AR"), "only these: " + acts.join(","));
+  assert.deepStrictEqual(acts, ["CPW", "BD", "CH", "CH", "OBS"]);
+  // "prefer these": the others may come, but after all of yours
+  const L2 = C.enlistList(sections, [{ code: "PE 2", pick: "71001" }], { prefs: Object.assign({}, C.DEFAULT_PREFS, { pe: { acts: pe.acts, only: false } }) });
+  const a2 = L2.rows.map((x) => C.peActivity(x.option));
+  assert.deepStrictEqual(a2.slice(0, 5), ["CPW", "BD", "CH", "CH", "OBS"]);
+  assert.ok(a2.includes("LD"));
+});
 console.log(`\n${pass} passed`);
 
 t("PE buffer: 10-min gap flagged, hard buffer prunes", () => {
@@ -499,4 +520,4 @@ t("Barred restrictions: closed to the named program, open to others", () => {
   assert.strictEqual(C.slotsFor(both).avail, 15);
   C.setWho({});
 });
-console.log(`\n${pass} passed (v1.0.3)`);
+console.log(`\n${pass} passed (v1.0.4)`);

@@ -174,6 +174,21 @@ t("PE enlist list follows your preferred PEs: only these, in your order", () => 
   assert.deepStrictEqual(a2.slice(0, 5), ["CPW", "BD", "CH", "CH", "OBS"]);
   assert.ok(a2.includes("LD"));
 });
+t("Enlist list never clashes with classes you already won", () => {
+  const head = `<table><thead><tr><th>Class Code</th><th>Class</th><th>Credits</th><th>Schedule</th><th>Remarks</th><th>Enlisting Unit</th><th>Available Slots / Total Slots</th><th>Demand</th><th>Restrictions</th></tr></thead><tbody>`;
+  const r = (code, name, sched, av, dem) => `<tr><td>${code}</td><td>${name}</td><td>2.0</td><td>${sched}<br>INSTRUCTOR, X</td><td></td><td>DPE</td><td><strong>${av}</strong> / ${av}</td><td>${dem}</td><td></td></tr>`;
+  const html = head + [
+    r(81001, "PE 2 CH THE", "TTh 11AM-12PM PE TBA", 20, 60), r(81002, "PE 2 CH SBC", "S 8-10AM PE TBA", 20, 70),
+    r(81003, "PE 2 CH WCD", "W 9-11AM PE TBA", 20, 44), r(82001, "Soc Sci 1 THU-7", "TTh 10-11:30AM lec PH 207", 40, 30),
+  ].join("") + "</tbody></table>";
+  const sections = {}; C.parseCRSDocument(new JSDOM(html).window.document).forEach((x) => (sections[x.id] = x));
+  const got = C.optionsFor(sections, "Soc Sci 1")[0];
+  const L = C.enlistList(sections, [{ code: "PE 2", pick: "81001" }], { fixed: [got], prefs: C.DEFAULT_PREFS });
+  const codes = L.rows.map((x) => x.code);
+  assert.ok(!codes.includes("81001"), codes.join(","));
+  assert.ok(codes.includes("81002") && codes.includes("81003"));
+  assert.ok(L.warnings.some((w) => /already have/.test(w)));
+});
 console.log(`\n${pass} passed`);
 
 t("PE buffer: 10-min gap flagged, hard buffer prunes", () => {
@@ -520,4 +535,4 @@ t("Barred restrictions: closed to the named program, open to others", () => {
   assert.strictEqual(C.slotsFor(both).avail, 15);
   C.setWho({});
 });
-console.log(`\n${pass} passed (v1.0.4)`);
+console.log(`\n${pass} passed (v1.0.5)`);

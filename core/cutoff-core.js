@@ -7,7 +7,7 @@
   "use strict";
 
   const C = {};
-  C.VERSION = "1.0.4";
+  C.VERSION = "1.0.5";
 
   /* ───────────── time & days ───────────── */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -1218,8 +1218,11 @@
     const used = new Set(), entries = [], per = {};
     const major = opts.isMajor || (() => false);
     const pe = prefs.pe && prefs.pe.acts && prefs.pe.acts.length ? prefs.pe : null;
+    // classes you already have (won in an earlier run): nothing on the list may clash with them
+    const fixed = opts.fixed || [];
+    const fits = (o) => C.compatible(o, fixed, prefs.peBuffer);
     // "Only these" PEs: other activities never go on the list
-    const usable = (o, c) => !(c.skip || []).includes(o.key) && C.drawChance(o) > 0 && !(pe && pe.only && C.isPE(c.code) && !C.isPreferredPE(o, pe));
+    const usable = (o, c) => !(c.skip || []).includes(o.key) && C.drawChance(o) > 0 && fits(o) && !(pe && pe.only && C.isPE(c.code) && !C.isPreferredPE(o, pe));
     const roleN = { pick: 0, "same time": 1, backup: 2 };
     // your order within a course: PE activity rank first, then your pick, same time, then how well it fits
     const prefKey = (e) => [C.isPE(e.c.code) && pe ? C.peRank(e.o, pe) : 0, roleN[e.role], e.qi];
@@ -1234,8 +1237,9 @@
     };
     const queue = {};
     for (const { c, o } of picks) {
-      add(c, o, "pick", 0);
-      const others = picks.filter((x) => x.c !== c).map((x) => x.o);
+      // a pick that clashes with a class you already have would only be dropped by CRS
+      if (fits(o)) add(c, o, "pick", 0); else per[c.code] = { chance: 0, entries: 0 };
+      const others = picks.filter((x) => x.c !== c).map((x) => x.o).concat(fixed);
       const tag = (x) => (inst ? C.instructorTag(x, inst) : null);
       const twins = optsOf(c.code).filter((x) => x.key !== o.key && C.timeSig(x) === C.timeSig(o) && usable(x, c))
         .sort((a, b) => ((tag(b) === "prefer") - (tag(a) === "prefer")) || ((tag(a) === "avoid") - (tag(b) === "avoid")) || C.drawChance(b) - C.drawChance(a));
@@ -1296,9 +1300,11 @@
     for (let i = 0; i < ordered.length; i++) { const k = ordered[i].c.code; nextOf[k] = nextOf[k] || 0; ordered[i] = byCourse[k][nextOf[k]++]; }
     // one row per desired class, in rank order
     const rows = ordered.map((e, i) => ({ rank: i + 1, code: e.o.classCodes.join(" + ") || "—", codes: e.o.classCodes, course: e.c.code, major: major(e.c.code), option: e.o, part: e.o, role: e.role, chance: C.drawChance(e.o), unpaired: !!e.o.unpaired }));
-    const units = picks.reduce((a, x) => a + (x.o.units || 0), 0);
+    const units = picks.concat(fixed.map((o) => ({ o }))).reduce((a, x) => a + (x.o.units || 0), 0);
     const peN = picks.filter((x) => C.isPE(x.c.code)).length;
     const warnings = [];
+    const bad = picks.filter((x) => !fits(x.o)).map((x) => x.c.code);
+    if (bad.length) warnings.push(`Your pick for ${bad.join(", ")} clashes with a class you already have. It's left off; its other sections fill in.`);
     if (units > (opts.maxUnits || C.PREENLIST.maxUnits)) warnings.push(`Your picks are ${units} units; the batch run grants up to ${C.PREENLIST.maxUnits}. Lower-ranked classes past that get dropped.`);
     if (peN > C.PREENLIST.maxPE) warnings.push("Only 1 PE is granted (2 if graduating).");
     return { rows, courses: per, classes: used.size, units, warnings };

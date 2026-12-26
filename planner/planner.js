@@ -1247,7 +1247,7 @@
     const per = Math.max(0, +(S.settings.enlistReserve ?? 3));
     const hold = (c) => per + (C.isPE(c.code) && per ? 1 : 0);
     const reserved = unpicked.reduce((a, c) => a + hold(c), 0);
-    const L = C.enlistList(CAT.sections, open.map((c) => ({ code: c.code, pick: c.pick, skip: c.enlistSkip || [] })), { prefs: sp(), busy: busyOn(), isMajor: (code) => C.isMajorCourse(curriculum(), code), maxClasses: Math.max(open.length * 2, C.PREENLIST.maxClasses - reserved) });
+    const L = C.enlistList(CAT.sections, open.map((c) => ({ code: c.code, pick: c.pick, skip: c.enlistSkip || [] })), { prefs: sp(), busy: busyOn(), fixed: withPick.filter((c) => st[c.code] === "done").map((c) => optByKey(c.code, c.pick)).filter(Boolean), isMajor: (code) => C.isMajorCourse(curriculum(), code), maxClasses: Math.max(open.length * 2, C.PREENLIST.maxClasses - reserved) });
     const pct = (x) => Math.round(x * 100) + "%";
     const roleChip = { pick: `<span class="chip ok">your pick</span>`, "same time": `<span class="chip info">same time</span>`, backup: `<span class="chip">backup</span>` };
     const copyText = L.rows.map((r) => `${r.rank}. ${r.code} ${r.course} ${r.part.name || r.option.label}`).join("\n");
@@ -1270,7 +1270,7 @@
     const skipped = open.filter((c) => (c.enlistSkip || []).length);
     // what the batch run might hand you (classes you already got are fixed)
     const gotOpts = withPick.filter((c) => st[c.code] === "done").map((c) => optByKey(c.code, c.pick)).filter(Boolean);
-    const outcomes = L.rows.length ? C.simulateEnlist(L.rows, { top: 4 }) : [];
+    const outcomes = L.rows.length ? C.simulateEnlist(L.rows, { top: 4, maxUnits: C.PREENLIST.maxUnits - gotOpts.reduce((a, o) => a + (o.units || 0), 0) }) : [];
     ui.outcomes = outcomes.map((x) => ({ ...x, options: gotOpts.concat(x.options) }));
     const outcomeHTML = outcomes.length ? `<div class="panel" style="margin-bottom:14px">
       <div class="panel-h"><span class="grow"><b>Possible outcomes</b> <span class="muted">~${Math.round(outcomes.full * 100)}% chance you get every course</span></span></div>

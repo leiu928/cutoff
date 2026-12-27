@@ -1247,13 +1247,16 @@
     const per = Math.max(0, +(S.settings.enlistReserve ?? 3));
     const hold = (c) => per + (C.isPE(c.code) && per ? 1 : 0);
     const reserved = unpicked.reduce((a, c) => a + hold(c), 0);
-    const L = C.enlistList(CAT.sections, open.map((c) => ({ code: c.code, pick: c.pick, skip: c.enlistSkip || [] })), { prefs: sp(), busy: busyOn(), fixed: withPick.filter((c) => st[c.code] === "done").map((c) => optByKey(c.code, c.pick)).filter(Boolean), isMajor: (code) => C.isMajorCourse(curriculum(), code), maxClasses: Math.max(open.length * 2, C.PREENLIST.maxClasses - reserved) });
+    // classes you already won stay on your CRS list and use up its 20 spots
+    const won = withPick.filter((c) => st[c.code] === "done").map((c) => optByKey(c.code, c.pick)).filter(Boolean);
+    const room = Math.max(0, C.PREENLIST.maxClasses - won.length);
+    const L = C.enlistList(CAT.sections, open.map((c) => ({ code: c.code, pick: c.pick, skip: c.enlistSkip || [] })), { prefs: sp(), busy: busyOn(), fixed: won, isMajor: (code) => C.isMajorCourse(curriculum(), code), maxClasses: Math.max(Math.min(open.length, room), room - reserved) });
     const pct = (x) => Math.round(x * 100) + "%";
     const roleChip = { pick: `<span class="chip ok">your pick</span>`, "same time": `<span class="chip info">same time</span>`, backup: `<span class="chip">backup</span>` };
     const copyText = L.rows.map((r) => `${r.rank}. ${r.code} ${r.course} ${r.part.name || r.option.label}`).join("\n");
     const other = plan() !== p ? `<div class="diag">Built from <b>${esc(p.name)}</b>, your plan. <button class="btn sm" data-act="main-plan" data-id="${plan().id}">Use ${esc(plan().name)} instead</button></div>` : "";
     const list = L.rows.length ? `<div class="panel" style="margin-bottom:14px">
-      <div class="panel-h"><span class="grow"><b>Preenlistment list</b> <span class="muted">${L.classes}/${C.PREENLIST.maxClasses} classes${reserved ? ` · ${Math.min(reserved, C.PREENLIST.maxClasses - L.classes)} held` : ""}</span></span><button class="btn primary sm" data-act="copy" data-text="${esc(copyText)}">Copy list</button></div>
+      <div class="panel-h"><span class="grow"><b>Preenlistment list</b> <span class="muted">${L.classes}/${room} classes${reserved ? ` · ${Math.min(reserved, room - L.classes)} held` : ""}${won.length ? ` · ${won.length} already enlisted` : ""}</span></span><button class="btn primary sm" data-act="copy" data-text="${esc(copyText)}">Copy list</button></div>
       <div class="panel-b">
         <div class="row wrap" style="margin-bottom:10px">${Object.entries(L.courses).map(([code, x]) => `<span class="chip ${x.chance >= 0.8 ? "ok" : x.chance >= 0.5 ? "warn" : "bad"}" title="Rough chance of getting at least one listed section">${esc(code)} ~${pct(x.chance)}</span>`).join("")}</div>
         ${L.warnings.map((w) => `<div class="diag bad">${esc(w)}</div>`).join("")}

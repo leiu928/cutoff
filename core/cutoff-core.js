@@ -7,7 +7,7 @@
   "use strict";
 
   const C = {};
-  C.VERSION = "1.0.5";
+  C.VERSION = "1.0.6";
 
   /* ───────────── time & days ───────────── */
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -922,6 +922,25 @@
     instructors: { w: 0, prefer: [], avoid: [] },
   };
 
+  /**
+   * Which of your day/time preferences one class breaks: kept-free days, too early, too late.
+   * Returns [{why, w}] (w = how much you care, 1–3).
+   */
+  C.prefBreaks = function (o, prefs) {
+    const out = [];
+    if (!prefs || !o) return out;
+    const ms = o.meetings || [];
+    const fd = prefs.freeDays;
+    if (fd && fd.w && (fd.days || []).length) {
+      const hit = [...new Set(ms.flatMap((m) => m.days))].filter((d) => fd.days.includes(d));
+      if (hit.length) out.push({ why: hit.join(", "), w: fd.w });
+    }
+    const e = prefs.earliest, l = prefs.latest;
+    if (e && e.w && ms.some((m) => C.toMin(m.start) < C.toMin(e.time))) out.push({ why: "before " + C.fmtTime(e.time), w: e.w });
+    if (l && l.w && ms.some((m) => C.toMin(m.end) > C.toMin(l.time))) out.push({ why: "after " + C.fmtTime(l.time), w: l.w });
+    return out;
+  };
+
   C.metrics = function (options) {
     const perDay = {};
     for (const o of options) for (const m of o.meetings) for (const d of m.days) {
@@ -1222,10 +1241,13 @@
     const fixed = opts.fixed || [];
     const fits = (o) => C.compatible(o, fixed, prefs.peBuffer);
     // "Only these" PEs: other activities never go on the list
-    const usable = (o, c) => !(c.skip || []).includes(o.key) && C.drawChance(o) > 0 && fits(o) && !(pe && pe.only && C.isPE(c.code) && !C.isPreferredPE(o, pe));
+    const strict = (o) => C.prefBreaks(o, prefs).some((b) => b.w >= 3);
+    const usable = (o, c) => !(c.skip || []).includes(o.key) && C.drawChance(o) > 0 && fits(o) && !strict(o) && !(pe && pe.only && C.isPE(c.code) && !C.isPreferredPE(o, pe));
     const roleN = { pick: 0, "same time": 1, backup: 2 };
     // your order within a course: PE activity rank first, then your pick, same time, then how well it fits
-    const prefKey = (e) => [C.isPE(e.c.code) && pe ? C.peRank(e.o, pe) : 0, roleN[e.role], e.qi];
+    // ...but a class that breaks your day/time preferences (a kept-free day, too early, too late) goes after every class that doesn't
+    const brk = (o) => (C.prefBreaks(o, prefs).length ? 1 : 0);
+    const prefKey = (e) => [brk(e.o), C.isPE(e.c.code) && pe ? C.peRank(e.o, pe) : 0, roleN[e.role], e.qi];
     // each option is one row in CRS's "desired classes" (a lab + its lecture count as one)
     const add = (c, o, role, qi) => {
       const fresh = [o.key];
@@ -1248,7 +1270,8 @@
         .map((x) => x.option).filter((x) => C.timeSig(x) !== C.timeSig(o) && usable(x, c) && !x.tba);
       let q = twins.map((x) => [x, "same time"]).concat(backups.map((x) => [x, "backup"])).map((x, i) => x.concat([i + 1]));
       // PE: your preferred activities get on the list first, in your order
-      if (C.isPE(c.code) && pe) q = q.map((x) => ({ x, r: C.peRank(x[0], pe) })).sort((a, b) => a.r - b.r || a.x[2] - b.x[2]).map((y) => y.x);
+      // sections that keep your preferences get on first, then (PE) your activity order
+      q = q.map((x) => ({ x, b: brk(x[0]), r: C.isPE(c.code) && pe ? C.peRank(x[0], pe) : 0 })).sort((a, b) => a.b - b.b || a.r - b.r || a.x[2] - b.x[2]).map((y) => y.x);
       queue[c.code] = q;
     }
     // every course gets one fallback first, so none depends on a single class:
@@ -1307,6 +1330,8 @@
     const bad = picks.filter((x) => !fits(x.o)).map((x) => x.c.code);
     if (bad.length) warnings.push(`Your pick for ${bad.join(", ")} clashes with a class you already have. It's left off; its other sections fill in.`);
     const shut = picks.filter((x) => fits(x.o) && !(C.drawChance(x.o) > 0)).map((x) => x.c.code);
+    const cut = courses.map((c) => optsOf(c.code).filter((o) => o.key !== c.pick && fits(o) && strict(o)).length).reduce((a, b) => a + b, 0);
+    if (cut) warnings.push(`${cut} section${cut > 1 ? "s" : ""} left out for breaking a day or time you care a lot about.`);
     const none = courses.filter((c) => !entries.some((e) => e.c.code === c.code) && optsOf(c.code).length).map((c) => c.code);
     if (none.length) warnings.push(`No open section of ${none.join(", ")} fits around your classes. Try again in the next run or ask the department.`);
     if (shut.length) warnings.push(`Your pick for ${shut.join(", ")} has no slots open to you. It's left off; its other sections fill in.`);

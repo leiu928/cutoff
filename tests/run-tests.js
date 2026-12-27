@@ -278,6 +278,27 @@ t("Enlist list holds up on random term data (300 cases)", () => {
     C.simulateEnlist(L.rows, { runs: 200, maxUnits: 21 - 3 }).forEach((o) => o.options.forEach((x) => assert.ok(C.compatible(x, fixed, null))));
   }
 });
+t("Enlist keeps your day/time preferences (no Saturdays, no early classes)", () => {
+  const head = `<table><thead><tr><th>Class Code</th><th>Class</th><th>Credits</th><th>Schedule</th><th>Remarks</th><th>Enlisting Unit</th><th>Available Slots / Total Slots</th><th>Demand</th><th>Restrictions</th></tr></thead><tbody>`;
+  const r = (code, name, sched, av, dem) => `<tr><td>${code}</td><td>${name}</td><td>2.0</td><td>${sched}<br>X</td><td></td><td>DPE</td><td><strong>${av}</strong> / ${av}</td><td>${dem}</td><td></td></tr>`;
+  const html = head + [
+    r(95001, "PE 2 BD MBC", "M 8-10AM PE TBA", 24, 400), r(95002, "PE 2 BD SBC", "S 8-10AM PE TBA", 24, 30),
+    r(95003, "PE 2 CH SDE", "S 10AM-12PM PE TBA", 20, 20), r(95004, "PE 2 CH THJ", "TTh 2-3PM PE TBA", 20, 60),
+    r(95005, "PE 2 TN HAB", "Th 7-9AM PE TBA", 20, 10),
+  ].join("") + "</tbody></table>";
+  const sections = {}; C.parseCRSDocument(new JSDOM(html).window.document).forEach((x) => (sections[x.id] = x));
+  const pe = { acts: ["BD", "CH", "TN"], only: true };
+  const base = Object.assign({}, C.DEFAULT_PREFS, { pe, freeDays: { w: 2, days: ["Sat"] }, earliest: { w: 1, time: "08:00" } });
+  const L = C.enlistList(sections, [{ code: "PE 2", pick: "95001" }], { prefs: base });
+  const ks = L.rows.map((x) => x.code);
+  // keeps-your-preferences first (BD MBC, CH THJ), then the ones that break them, each group in your PE order
+  assert.deepStrictEqual(ks, ["95001", "95004", "95002", "95003", "95005"]);
+  assert.deepStrictEqual(C.prefBreaks(sections["95002"] && C.optionsFor(sections, "PE 2").find((o) => o.key === "95002"), base).map((b) => b.why), ["Sat"]);
+  // "care a lot" about Saturdays: Saturday sections are left out
+  const L3 = C.enlistList(sections, [{ code: "PE 2", pick: "95001" }], { prefs: Object.assign({}, base, { freeDays: { w: 3, days: ["Sat"] } }) });
+  assert.ok(!L3.rows.some((x) => ["95002", "95003"].includes(x.code)));
+  assert.ok(L3.warnings.some((w) => /2 sections left out/.test(w)), L3.warnings.join(";"));
+});
 console.log(`\n${pass} passed`);
 
 t("PE buffer: 10-min gap flagged, hard buffer prunes", () => {
@@ -624,4 +645,4 @@ t("Barred restrictions: closed to the named program, open to others", () => {
   assert.strictEqual(C.slotsFor(both).avail, 15);
   C.setWho({});
 });
-console.log(`\n${pass} passed (v1.0.5)`);
+console.log(`\n${pass} passed (v1.0.6)`);
